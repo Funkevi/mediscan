@@ -1,0 +1,173 @@
+{
+  "_note": "General adult reference ranges for education only. Labs differ; the range printed on the report always wins.",
+  "analytes": [
+    {
+      "key": "hemoglobin", "name": "Haemoglobin", "unit": "g/dL", "low": 12.0, "high": 17.5,
+      "aliases": ["haemoglobin", "hemoglobin", "hgb", "hb"],
+      "about": "The protein in red blood cells that carries oxygen around your body.",
+      "lowText": "Low haemoglobin (anaemia) can cause tiredness, breathlessness and pale skin. Common causes include low iron, B12 or folate, or blood loss.",
+      "highText": "High haemoglobin can happen with dehydration, smoking, living at altitude or some lung and bone-marrow conditions."
+    },
+    {
+      "key": "hematocrit", "name": "Haematocrit (PCV)", "unit": "%", "low": 36.0, "high": 52.0,
+      "aliases": ["haematocrit", "hematocrit", "packed cell volume", "pcv", "hct"],
+      "about": "The share of your blood made up of red blood cells.",
+      "lowText": "A low haematocrit usually goes along with anaemia.",
+      "highText": "A high haematocrit is often seen with dehydration."
+    },
+    {
+      "key": "rbc", "name": "Red blood cells", "unit": "×10⁶/µL", "low": 4.2, "high": 5.9,
+      "aliases": ["red blood cell count", "red blood cells", "rbc count", "total rbc", "rbc"],
+      "about": "How many red blood cells are in a small amount of blood.",
+      "lowText": "A low red cell count is a sign of anaemia.",
+      "highText": "A high red cell count can come from dehydration or the body making extra red cells."
+    },
+    {
+      "key": "wbc", "name": "White blood cells", "unit": "×10³/µL", "low": 4.0, "high": 11.0,
+      "aliases": ["total leucocyte count", "total leukocyte count", "white blood cell count", "white blood cells", "wbc count", "tlc", "wbc"],
+      "about": "Cells of your immune system that fight infection.",
+      "lowText": "A low white count can follow viral infections or some medicines and may make infections more likely.",
+      "highText": "A high white count usually means the body is fighting an infection or inflammation."
+    },
+    {
+      "key": "platelets", "name": "Platelets", "unit": "×10³/µL", "low": 150.0, "high": 450.0,
+      "aliases": ["platelet count", "platelets", "plt"],
+      "about": "Small blood cells that help blood clot.",
+      "lowText": "Low platelets can cause easy bruising or bleeding. Viral fevers such as dengue often lower them.",
+      "highText": "High platelets can happen after infection, inflammation or with low iron."
+    },
+    {
+      "key": "mcv", "name": "MCV", "unit": "fL", "low": 80.0, "high": 100.0,
+      "aliases": ["mean corpuscular volume", "mcv"],
+      "about": "The average size of your red blood cells.",
+      "lowText": "Small red cells are often linked to low iron.",
+      "highText": "Large red cells are often linked to low B12 or folate."
+    },
+    {
+      "key": "glucose_fasting", "name": "Fasting glucose", "unit": "mg/dL", "low": 70.0, "high": 99.0,
+      "aliases": ["fasting blood glucose", "fasting blood sugar", "fasting plasma glucose", "glucose fasting", "fasting glucose", "fbs", "fbg", "glucose"],
+      "about": "The sugar level in your blood after not eating for at least 8 hours.",
+      "lowText": "Low blood sugar can cause shakiness, sweating and confusion.",
+      "highText": "A high fasting sugar can point to prediabetes (100-125) or diabetes (126 or more, if repeated)."
+    },
+    {
+      "key": "hba1c", "name": "HbA1c", "unit": "%", "low": 4.0, "high": 5.6,
+      "aliases": ["glycated haemoglobin", "glycated hemoglobin", "glycosylated haemoglobin", "glycosylated hemoglobin", "hba1c", "a1c"],
+      "about": "Your average blood sugar over the last 2-3 months.",
+      "lowText": "A low HbA1c is uncommon and is usually not a concern.",
+      "highText": "5.7-6.4% suggests prediabetes, and 6.5% or more suggests diabetes."
+    },
+    {
+      "key": "cholesterol_total", "name": "Total cholesterol", "unit": "mg/dL", "low": null, "high": 199.0,
+      "aliases": ["total cholesterol", "cholesterol total", "serum cholesterol", "cholesterol"],
+      "about": "All the cholesterol carried in your blood.",
+      "lowText": "",
+      "highText": "High cholesterol raises the long-term risk of heart disease and stroke."
+    },
+    {
+      "key": "ldl", "name": "LDL cholesterol", "unit": "mg/dL", "low": null, "high": 99.0,
+      "aliases": ["ldl cholesterol", "ldl-c", "ldl direct", "ldl"],
+      "about": "The 'bad' cholesterol that can build up in artery walls.",
+      "lowText": "",
+      "highText": "High LDL raises the risk of clogged arteries. Diet, exercise and sometimes medicine bring it down."
+    },
+    {
+      "key": "hdl", "name": "HDL cholesterol", "unit": "mg/dL", "low": 40.0, "high": null,
+      "aliases": ["hdl cholesterol", "hdl-c", "hdl direct", "hdl"],
+      "about": "The 'good' cholesterol that helps clear other cholesterol away.",
+      "lowText": "Low HDL raises heart-disease risk. Exercise and not smoking help raise it.",
+      "highText": ""
+    },
+    {
+      "key": "triglycerides", "name": "Triglycerides", "unit": "mg/dL", "low": null, "high": 149.0,
+      "aliases": ["triglycerides", "triglyceride", "tg"],
+      "about": "A type of fat in your blood, raised by sugar, alcohol and extra calories.",
+      "lowText": "",
+      "highText": "High triglycerides raise heart risk and are linked to diet, alcohol and diabetes."
+    },
+    {
+      "key": "creatinine", "name": "Creatinine", "unit": "mg/dL", "low": 0.6, "high": 1.3,
+      "aliases": ["serum creatinine", "creatinine"],
+      "about": "A waste product cleared by the kidneys, used to check kidney function.",
+      "lowText": "Low creatinine is usually linked to low muscle mass and is rarely a concern.",
+      "highText": "High creatinine can mean the kidneys are not filtering as well as they should, or dehydration."
+    },
+    {
+      "key": "urea", "name": "Blood urea nitrogen", "unit": "mg/dL", "low": 7.0, "high": 20.0,
+      "aliases": ["blood urea nitrogen", "bun"],
+      "about": "Another kidney waste product.",
+      "lowText": "Low BUN is usually not a concern.",
+      "highText": "High BUN can come from dehydration, a high-protein diet or reduced kidney function."
+    },
+    {
+      "key": "uric_acid", "name": "Uric acid", "unit": "mg/dL", "low": 3.5, "high": 7.2,
+      "aliases": ["serum uric acid", "uric acid"],
+      "about": "A waste product from breaking down certain foods.",
+      "lowText": "Low uric acid is rarely a concern.",
+      "highText": "High uric acid can cause gout and kidney stones."
+    },
+    {
+      "key": "alt", "name": "ALT (SGPT)", "unit": "U/L", "low": 7.0, "high": 56.0,
+      "aliases": ["alanine aminotransferase", "sgpt", "alt"],
+      "about": "A liver enzyme.",
+      "lowText": "Low ALT is not a concern.",
+      "highText": "High ALT suggests liver irritation, for example from fatty liver, alcohol, medicines or hepatitis."
+    },
+    {
+      "key": "ast", "name": "AST (SGOT)", "unit": "U/L", "low": 10.0, "high": 40.0,
+      "aliases": ["aspartate aminotransferase", "sgot", "ast"],
+      "about": "An enzyme found in the liver and muscles.",
+      "lowText": "Low AST is not a concern.",
+      "highText": "High AST can come from liver problems or muscle injury, including hard exercise."
+    },
+    {
+      "key": "tsh", "name": "TSH", "unit": "mIU/L", "low": 0.4, "high": 4.0,
+      "aliases": ["thyroid stimulating hormone", "tsh"],
+      "about": "The hormone that tells your thyroid how hard to work.",
+      "lowText": "Low TSH can mean an overactive thyroid.",
+      "highText": "High TSH can mean an underactive thyroid (hypothyroidism)."
+    },
+    {
+      "key": "vitamin_d", "name": "Vitamin D", "unit": "ng/mL", "low": 30.0, "high": 100.0,
+      "aliases": ["25-hydroxy vitamin d", "25 hydroxy vitamin d", "vitamin d3", "vitamin d", "vit d"],
+      "about": "A vitamin your skin makes in sunlight, important for bones and immunity.",
+      "lowText": "Low vitamin D is very common and can cause bone and muscle aches. Sunlight and supplements help.",
+      "highText": "Very high vitamin D is usually from taking too many supplements."
+    },
+    {
+      "key": "vitamin_b12", "name": "Vitamin B12", "unit": "pg/mL", "low": 200.0, "high": 900.0,
+      "aliases": ["vitamin b12", "vit b12", "cobalamin", "b12"],
+      "about": "A vitamin needed for nerves and red blood cells.",
+      "lowText": "Low B12 can cause tiredness, tingling and anaemia. It is common in vegetarian diets.",
+      "highText": "High B12 is usually from supplements and is rarely a concern on its own."
+    },
+    {
+      "key": "ferritin", "name": "Ferritin", "unit": "ng/mL", "low": 20.0, "high": 300.0,
+      "aliases": ["serum ferritin", "ferritin"],
+      "about": "A measure of how much iron your body has stored.",
+      "lowText": "Low ferritin means your iron stores are low.",
+      "highText": "High ferritin can come from inflammation, liver disease or iron overload."
+    },
+    {
+      "key": "sodium", "name": "Sodium", "unit": "mmol/L", "low": 135.0, "high": 145.0,
+      "aliases": ["serum sodium", "sodium", "na+"],
+      "about": "A salt that keeps your body's water balance steady.",
+      "lowText": "Low sodium can cause headache, confusion or tiredness.",
+      "highText": "High sodium is most often from dehydration."
+    },
+    {
+      "key": "potassium", "name": "Potassium", "unit": "mmol/L", "low": 3.5, "high": 5.1,
+      "aliases": ["serum potassium", "potassium", "k+"],
+      "about": "A salt that is important for the heart and muscles.",
+      "lowText": "Low potassium can cause cramps, weakness and an uneven heartbeat.",
+      "highText": "High potassium can affect heart rhythm and needs prompt medical review."
+    },
+    {
+      "key": "calcium", "name": "Calcium", "unit": "mg/dL", "low": 8.5, "high": 10.5,
+      "aliases": ["serum calcium", "total calcium", "calcium"],
+      "about": "A mineral for bones, nerves and muscles.",
+      "lowText": "Low calcium can cause cramps and tingling.",
+      "highText": "High calcium can cause thirst, constipation and kidney stones."
+    }
+  ]
+}
