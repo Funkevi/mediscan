@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import '../models/models.dart';
 
 /// Turns OCR text from a lab report into structured [LabResult]s.
@@ -39,13 +41,33 @@ class ReportParser {
       final rest = line.substring(hit.end).replaceAll(RegExp(r'\([^)]*\)'), ' ');
       final numMatch = _number.firstMatch(rest);
       if (numMatch == null) continue;
-      var value = _toDouble(numMatch.group(1)!);
+      final valueStr = numMatch.group(1)!;
+      var value = _toDouble(valueStr);
       if (value == null) continue;
 
-      final afterValue = rest.substring(numMatch.end);
-      var (low, high) = _printedRange(afterValue);
+      final (lowStr, highStr) = _printedRange(rest.substring(numMatch.end));
+      var low = lowStr == null ? null : _toDouble(lowStr);
+      var high = highStr == null ? null : _toDouble(highStr);
 
       final factor = _unitFactor(hit.analyte.key, value, line);
+
+      // OCR often loses small decimal points ("0.6 - 1.3" -> "06 - 13",
+      // "2.4" -> "24"). Repair them using the test's known scale, but only
+      // in the reference table's own units so conversions can't confuse it.
+      var corrected = false;
+      if (factor == 1) {
+        final a = hit.analyte;
+        final fixedLow = _restoreBound(lowStr, low, a.low ?? a.high);
+        final fixedHigh = _restoreBound(highStr, high, a.high ?? a.low);
+        final rangeWasLossy = fixedLow != low || fixedHigh != high;
+        low = fixedLow;
+        high = fixedHigh;
+        final fixedValue = _restoreValue(
+            valueStr, value, _geoMid(low, high) ?? _geoMid(a.low, a.high), rangeWasLossy);
+        corrected = rangeWasLossy || fixedValue != value;
+        value = fixedValue;
+      }
+
       value *= factor;
       if (low != null) low *= factor;
       if (high != null) high *= factor;
@@ -59,6 +81,7 @@ class ReportParser {
         low: fromReport ? _roundN(low) : hit.analyte.low,
         high: fromReport ? _roundN(high) : hit.analyte.high,
         rangeFromReport: fromReport,
+        decimalCorrected: corrected,
         sourceLine: raw.trim(),
       );
     }
@@ -80,14 +103,64 @@ class ReportParser {
     return best;
   }
 
-  (double?, double?) _printedRange(String s) {
+  /// The printed range as the raw number strings, so decimal repair can
+  /// see whether a decimal point was present.
+  (String?, String?) _printedRange(String s) {
     final r = _range.firstMatch(s);
-    if (r != null) return (_toDouble(r.group(1)!), _toDouble(r.group(2)!));
+    if (r != null) return (r.group(1)!, r.group(2)!);
     final lt = _lessThan.firstMatch(s);
-    if (lt != null) return (null, _toDouble(lt.group(1)!));
+    if (lt != null) return (null, lt.group(1)!);
     final gt = _moreThan.firstMatch(s);
-    if (gt != null) return (_toDouble(gt.group(1)!), null);
+    if (gt != null) return (gt.group(1)!, null);
     return (null, null);
+  }
+
+  static final _ln4 = log(4), _ln3 = log(3), _ln2_5 = log(2.5);
+
+  static bool _hasDecimal(String s) => s.contains('.') || RegExp(r'^\d+,\d{1,2}$').hasMatch(s);
+
+  /// "06" can only be "0.6".
+  static double? _leadingZero(String s) =>
+      s.length >= 2 && s.startsWith('0') && !_hasDecimal(s) ? double.tryParse('0.${s.substring(1)}') : null;
+
+  /// Fix a range bound that lost its decimal point, e.g. HbA1c "56" -> 5.6
+  /// when the test's usual bound is 5.6.
+  static double? _restoreBound(String? s, double? v, double? expected) {
+    if (s == null || v == null || _hasDecimal(s)) return v;
+    final lz = _leadingZero(s);
+    if (lz != null) return lz;
+    if (expected == null || expected <= 0 || v <= 0) return v;
+    if ((log(v / expected)).abs() < _ln4) return v;
+    for (final f in const [0.1, 0.01]) {
+      if ((log(v * f / expected)).abs() < _ln2_5) return _round(v * f);
+    }
+    return v;
+  }
+
+  /// Fix a value that lost its decimal point. Without a leading zero this is
+  /// only attempted when the range on the same line also lost decimals, and
+  /// only when the repaired value fits that range far better.
+  static double _restoreValue(String s, double v, double? ref, bool lineLostDecimals) {
+    if (_hasDecimal(s)) return v;
+    final lz = _leadingZero(s);
+    if (lz != null) return lz;
+    if (!lineLostDecimals || ref == null || ref <= 0 || v <= 0) return v;
+    final d0 = (log(v / ref)).abs();
+    if (d0 < _ln4) return v;
+    var best = v, bestD = d0;
+    for (final f in const [0.1, 0.01]) {
+      final d = (log(v * f / ref)).abs();
+      if (d < bestD) {
+        best = _round(v * f);
+        bestD = d;
+      }
+    }
+    return bestD < d0 - _ln3 ? best : v;
+  }
+
+  static double? _geoMid(double? lo, double? hi) {
+    if (lo != null && hi != null && lo > 0 && hi > 0) return sqrt(lo * hi);
+    return hi ?? lo;
   }
 
   /// Converts alternative units to the unit in the reference table.

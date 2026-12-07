@@ -15,15 +15,17 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(420, 900));
 
     await tester.pumpWidget(MediScanApp(state: state));
-    expect(find.text('Read a lab report'), findsOneWidget);
+    expect(find.text('Understand your lab report'), findsOneWidget);
 
-    await tester.tap(find.text('Paste text'));
+    await tester.ensureVisible(find.text('or paste report text'));
+    await tester.tap(find.text('or paste report text'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'Haemoglobin 10.1 g/dL 13 - 17\nFasting glucose 88 mg/dL');
     await tester.tap(find.text('Analyse'));
     await tester.pumpAndSettle();
 
-    expect(find.text('2 values found'), findsOneWidget);
+    expect(find.text('Health snapshot'), findsOneWidget);
+    expect(find.text('2 tests'), findsOneWidget);
     expect(find.text('Low'), findsOneWidget);
     expect(find.text('Normal'), findsOneWidget);
 
@@ -31,6 +33,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(state.reports, hasLength(1));
-    expect(find.text('Lab report'), findsOneWidget); // now on History tab
+    expect(find.text('My reports'), findsOneWidget); // now on the Reports tab
+    expect(find.text('Lab report'), findsOneWidget);
   });
 }

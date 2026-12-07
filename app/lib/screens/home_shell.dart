@@ -4,6 +4,7 @@ import 'history_screen.dart';
 import 'scan_screen.dart';
 import 'settings_screen.dart';
 import 'trends_screen.dart';
+import '../widgets/app_scope.dart';
 
 /// Bottom navigation on phones, a side rail on tablets, desktop and web.
 class HomeShell extends StatefulWidget {
@@ -17,54 +18,68 @@ class _HomeShellState extends State<HomeShell> {
   int _index = 0;
 
   static const _dests = [
-    (Icons.document_scanner_outlined, Icons.document_scanner, 'Scan'),
-    (Icons.history_outlined, Icons.history, 'History'),
-    (Icons.show_chart_outlined, Icons.show_chart, 'Trends'),
-    (Icons.settings_outlined, Icons.settings, 'Settings'),
+    (Icons.home_outlined, Icons.home_rounded, 'Home'),
+    (Icons.folder_outlined, Icons.folder_rounded, 'Reports'),
+    (Icons.insights_outlined, Icons.insights_rounded, 'Trends'),
+    (Icons.settings_outlined, Icons.settings_rounded, 'Settings'),
   ];
+
+  void _go(int i) => setState(() => _index = i);
 
   @override
   Widget build(BuildContext context) {
     final pages = [
-      ScanScreen(onSaved: () => setState(() => _index = 1)),
-      const HistoryScreen(),
-      const TrendsScreen(),
+      ScanScreen(onSaved: () => _go(1), onOpenHistory: () => _go(1)),
+      HistoryScreen(onScan: () => _go(0)),
+      TrendsScreen(onScan: () => _go(0)),
       const SettingsScreen(),
     ];
     final wide = MediaQuery.sizeOf(context).width >= 720;
     final body = IndexedStack(index: _index, children: pages);
+    final cs = Theme.of(context).colorScheme;
 
     if (wide) {
       return Scaffold(
         body: Row(children: [
-          NavigationRail(
+          GlassBar(child: NavigationRail(
             selectedIndex: _index,
-            onDestinationSelected: (i) => setState(() => _index = i),
+            onDestinationSelected: _go,
             labelType: NavigationRailLabelType.all,
-            leading: const Padding(
-              padding: EdgeInsets.symmetric(vertical: 16),
-              child: Icon(Icons.biotech, size: 32),
+            minWidth: 88,
+            leading: Padding(
+              padding: const EdgeInsets.fromLTRB(0, 20, 0, 24),
+              child: Column(children: [
+                Container(
+                  width: 44, height: 44,
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(colors: [Color(0xFF0F766E), Color(0xFF0E7490)]),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: const Icon(Icons.monitor_heart_rounded, color: Colors.white),
+                ),
+                const SizedBox(height: 6),
+                Text('MediScan', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: cs.primary)),
+              ]),
             ),
             destinations: [
               for (final d in _dests)
                 NavigationRailDestination(icon: Icon(d.$1), selectedIcon: Icon(d.$2), label: Text(d.$3)),
             ],
-          ),
-          const VerticalDivider(width: 1),
+          )),
           Expanded(child: body),
         ]),
       );
     }
     return Scaffold(
+      extendBody: true,
       body: body,
-      bottomNavigationBar: NavigationBar(
+      bottomNavigationBar: GlassBar(child: NavigationBar(
         selectedIndex: _index,
-        onDestinationSelected: (i) => setState(() => _index = i),
+        onDestinationSelected: _go,
         destinations: [
-          for (final d in _dests)
-            NavigationDestination(icon: Icon(d.$1), selectedIcon: Icon(d.$2), label: d.$3),
+          for (final d in _dests) NavigationDestination(icon: Icon(d.$1), selectedIcon: Icon(d.$2), label: d.$3),
         ],
-      ),
+      )),
     );
   }
 }

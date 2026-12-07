@@ -5,7 +5,8 @@ import '../models/models.dart';
 import '../widgets/app_scope.dart';
 
 class TrendsScreen extends StatefulWidget {
-  const TrendsScreen({super.key});
+  final VoidCallback onScan;
+  const TrendsScreen({super.key, required this.onScan});
 
   @override
   State<TrendsScreen> createState() => _TrendsScreenState();
@@ -24,7 +25,16 @@ class _TrendsScreenState extends State<TrendsScreen> {
     if (keys.isEmpty) {
       return Scaffold(
         appBar: AppBar(title: const Text('Trends')),
-        body: const Center(child: Text('Save a few reports to see how your values change over time.')),
+        body: EmptyState(
+          icon: Icons.insights_rounded,
+          title: 'No trends yet',
+          message: 'Save a few reports and MediScan will chart how each value changes over time.',
+          action: FilledButton.icon(
+            onPressed: widget.onScan,
+            icon: const Icon(Icons.upload_file_rounded),
+            label: const Text('Upload a report'),
+          ),
+        ),
       );
     }
     final key = keys.contains(_key) ? _key! : keys.first;
@@ -33,7 +43,7 @@ class _TrendsScreenState extends State<TrendsScreen> {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Trends')),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
+      body: ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 120), children: [
         Constrained(
           maxWidth: 900,
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -45,29 +55,49 @@ class _TrendsScreenState extends State<TrendsScreen> {
                   onSelected: (_) => setState(() => _key = k),
                 ),
             ]),
-            const SizedBox(height: 20),
-            Text('${analyte.name} (${analyte.unit})', style: tt.titleMedium),
-            const SizedBox(height: 4),
-            Text(analyte.about, style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
             const SizedBox(height: 16),
-            SizedBox(height: 280, child: _TrendChart(series: series, analyte: analyte)),
-            const SizedBox(height: 8),
-            Row(children: [
-              Container(width: 14, height: 14, color: cs.primary.withValues(alpha: 0.12)),
-              const SizedBox(width: 6),
-              Text('Usual range', style: tt.bodySmall),
-            ]),
-            const SizedBox(height: 16),
-            for (final (date, r) in series.reversed)
-              ListTile(
-                dense: true,
-                contentPadding: EdgeInsets.zero,
-                title: Text(formatDate(date)),
-                trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Text('${formatNumber(r.value)} ${r.unit}  '),
-                  StatusChip(r.status),
+            GlassCard(
+              padding: const EdgeInsets.all(16),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Row(children: [
+                  const IconBadge(Icons.show_chart_rounded),
+                  const SizedBox(width: 12),
+                  Expanded(child: Text('${analyte.name} (${analyte.unit})', style: tt.titleMedium)),
                 ]),
-              ),
+                const SizedBox(height: 8),
+                Text(analyte.about, style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+                const SizedBox(height: 16),
+                SizedBox(height: 260, child: _TrendChart(series: series, analyte: analyte)),
+                const SizedBox(height: 8),
+                Row(children: [
+                  Container(
+                    width: 14,
+                    height: 14,
+                    decoration: BoxDecoration(
+                        color: cs.primary.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(4)),
+                  ),
+                  const SizedBox(width: 6),
+                  Text('Usual range', style: tt.bodySmall),
+                ]),
+              ]),
+            ),
+            const SizedBox(height: 14),
+            SectionTitle('History'),
+            GlassCard(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+              child: Column(children: [
+                for (final (date, r) in series.reversed)
+                  ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(formatDate(date)),
+                    trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                      Text('${formatNumber(r.value)} ${r.unit}  '),
+                      StatusChip(r.status),
+                    ]),
+                  ),
+              ]),
+            ),
           ]),
         ),
       ]),

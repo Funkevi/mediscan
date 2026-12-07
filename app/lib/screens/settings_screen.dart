@@ -49,60 +49,89 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
+      body: ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 120), children: [
         Constrained(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text('Server (optional)', style: tt.titleMedium),
-            const SizedBox(height: 4),
-            Text(
-              'Scanning, flagging and explanations all work offline. A MediScan server adds cloud history, '
-              'AI summaries from a language model and OCR for devices without a local engine.',
-              style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+            GlassCard(
+              padding: const EdgeInsets.all(16),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Row(children: [
+                  const IconBadge(Icons.cloud_outlined),
+                  const SizedBox(width: 12),
+                  Expanded(child: Text('Server (optional)', style: tt.titleMedium)),
+                ]),
+                const SizedBox(height: 8),
+                Text(
+                  'Scanning, flagging and explanations all work offline. A MediScan server adds cloud history, '
+                  'AI summaries from a language model and OCR for devices without a local engine.',
+                  style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                ),
+                const SizedBox(height: 14),
+                TextField(
+                  controller: _url,
+                  decoration: const InputDecoration(
+                    labelText: 'Server URL',
+                    hintText: 'http://192.168.1.20:8000',
+                    prefixIcon: Icon(Icons.link_rounded),
+                  ),
+                  onSubmitted: (_) => _test(),
+                ),
+                const SizedBox(height: 10),
+                Row(children: [
+                  FilledButton.tonal(
+                    onPressed: _checking ? null : _test,
+                    child: Text(_checking ? 'Checking...' : 'Save and test'),
+                  ),
+                  const SizedBox(width: 12),
+                  if (_status != null) Expanded(child: Text(_status!)),
+                ]),
+              ]),
             ),
             const SizedBox(height: 12),
-            TextField(
-              controller: _url,
-              decoration: const InputDecoration(
-                labelText: 'Server URL',
-                hintText: 'http://192.168.1.20:8000',
-                border: OutlineInputBorder(),
-              ),
-              onSubmitted: (_) => _test(),
+            GlassCard(
+              padding: const EdgeInsets.fromLTRB(16, 6, 8, 6),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  secondary: const IconBadge(Icons.sync_rounded),
+                  title: const Text('Sync saved reports'),
+                  subtitle: const Text('Keep a copy on your MediScan server'),
+                  value: state.syncEnabled,
+                  onChanged: state.api.isConfigured ? state.setSyncEnabled : null,
+                ),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: state.api.isConfigured ? _syncNow : null,
+                    icon: const Icon(Icons.sync),
+                    label: const Text('Sync now'),
+                  ),
+                ),
+                if (state.lastSyncError != null)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Text('Last sync error: ${state.lastSyncError}', style: TextStyle(color: cs.error)),
+                  ),
+              ]),
             ),
-            const SizedBox(height: 8),
-            Row(children: [
-              FilledButton.tonal(
-                onPressed: _checking ? null : _test,
-                child: Text(_checking ? 'Checking...' : 'Save and test'),
-              ),
-              const SizedBox(width: 12),
-              if (_status != null) Expanded(child: Text(_status!)),
-            ]),
-            const SizedBox(height: 8),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Sync saved reports to the server'),
-              value: state.syncEnabled,
-              onChanged: state.api.isConfigured ? state.setSyncEnabled : null,
-            ),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
-                onPressed: state.api.isConfigured ? _syncNow : null,
-                icon: const Icon(Icons.sync),
-                label: const Text('Sync now'),
-              ),
-            ),
-            if (state.lastSyncError != null)
-              Text('Last sync error: ${state.lastSyncError}', style: TextStyle(color: cs.error)),
-            const Divider(height: 32),
-            Text('About', style: tt.titleMedium),
-            const SizedBox(height: 8),
-            Text('OCR engine on this device: ${state.ocr.localEngineName}'),
-            Text('Device ID: ${state.api.deviceId}', style: tt.bodySmall),
-            Text('Tests recognised: ${state.refs.analytes.length}', style: tt.bodySmall),
             const SizedBox(height: 12),
-            Text(disclaimer, style: tt.bodySmall?.copyWith(color: cs.outline)),
+            GlassCard(
+              padding: const EdgeInsets.all(16),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  const IconBadge(Icons.info_outline_rounded),
+                  const SizedBox(width: 12),
+                  Text('About', style: tt.titleMedium),
+                ]),
+                const SizedBox(height: 12),
+                Text('Reading engine on this device: ${state.ocr.localEngineName}'),
+                const SizedBox(height: 4),
+                Text('Tests recognised: ${state.refs.analytes.length}', style: tt.bodySmall),
+                Text('Device ID: ${state.api.deviceId}', style: tt.bodySmall),
+              ]),
+            ),
+            const SizedBox(height: 16),
+            const DisclaimerNote(),
           ]),
         ),
       ]),

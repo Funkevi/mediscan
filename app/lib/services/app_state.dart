@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/models.dart';
 import 'api_client.dart';
+import 'document_reader.dart';
 import 'explainer.dart';
 import 'ocr/ocr_service.dart';
 import 'reference_db.dart';
@@ -26,6 +27,7 @@ class AppState extends ChangeNotifier {
   final Explainer explainer;
   final ApiClient api;
   late final OcrService ocr = OcrService(api: api);
+  late final DocumentReader reader = DocumentReader(ocr);
 
   List<Report> _reports = [];
   bool syncEnabled;

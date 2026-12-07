@@ -11,16 +11,28 @@ String get engineName {
 }
 
 Future<String> recognizeLocally(XFile image) async {
+  final path = await _ensureFile(image);
   if (Platform.isAndroid || Platform.isIOS) {
     final recognizer = TextRecognizer(script: TextRecognitionScript.latin);
     try {
-      final result = await recognizer.processImage(InputImage.fromFilePath(image.path));
+      final result = await recognizer.processImage(InputImage.fromFilePath(path));
       return _linesInReadingOrder(result);
     } finally {
       await recognizer.close();
     }
   }
-  return _tesseractCli(image.path);
+  return _tesseractCli(path);
+}
+
+/// ML Kit and Tesseract need a file on disk; in-memory images (e.g. a
+/// rendered PDF page) are written to a temporary file first.
+Future<String> _ensureFile(XFile image) async {
+  if (image.path.isNotEmpty && await File(image.path).exists()) return image.path;
+  final dir = await Directory.systemTemp.createTemp('mediscan');
+  final name = image.name.isEmpty ? 'page.png' : image.name;
+  final file = File('${dir.path}${Platform.pathSeparator}$name');
+  await file.writeAsBytes(await image.readAsBytes());
+  return file.path;
 }
 
 /// ML Kit returns blocks per column, so a table row ("Haemoglobin ... 13.5 ... g/dL")

@@ -54,6 +54,10 @@ class LabResult {
 
   /// True when [low]/[high] came from the range printed on the report itself.
   final bool rangeFromReport;
+
+  /// True when the parser restored a decimal point the OCR dropped
+  /// (e.g. "24" -> 2.4). The UI asks the user to double-check these.
+  final bool decimalCorrected;
   final String sourceLine;
 
   const LabResult({
@@ -64,6 +68,7 @@ class LabResult {
     required this.low,
     required this.high,
     this.rangeFromReport = false,
+    this.decimalCorrected = false,
     this.sourceLine = '',
   });
 
@@ -91,6 +96,8 @@ class LabResult {
         low: low ?? this.low,
         high: high ?? this.high,
         rangeFromReport: rangeFromReport,
+        // A value the user typed in themselves no longer needs checking.
+        decimalCorrected: value == null && decimalCorrected,
         sourceLine: sourceLine,
       );
 
@@ -103,6 +110,7 @@ class LabResult {
         'high': high,
         'status': status.name,
         'range_from_report': rangeFromReport,
+        'decimal_corrected': decimalCorrected,
       };
 
   factory LabResult.fromJson(Map<String, dynamic> j) => LabResult(
@@ -113,6 +121,7 @@ class LabResult {
         low: (j['low'] as num?)?.toDouble(),
         high: (j['high'] as num?)?.toDouble(),
         rangeFromReport: j['range_from_report'] as bool? ?? false,
+        decimalCorrected: j['decimal_corrected'] as bool? ?? false,
       );
 }
 
@@ -165,6 +174,25 @@ class Report {
         rawText: j['raw_text'] as String? ?? '',
         aiSummary: j['ai_summary'] as String?,
       );
+}
+
+/// Groups tests by body system for display.
+const testCategories = <(String, List<String>)>[
+  ('Blood count', ['hemoglobin', 'hematocrit', 'rbc', 'wbc', 'platelets', 'mcv']),
+  ('Blood sugar', ['glucose_fasting', 'hba1c']),
+  ('Heart & cholesterol', ['cholesterol_total', 'ldl', 'hdl', 'triglycerides']),
+  ('Kidney', ['creatinine', 'urea', 'uric_acid']),
+  ('Liver', ['alt', 'ast']),
+  ('Thyroid', ['tsh']),
+  ('Vitamins & iron', ['vitamin_d', 'vitamin_b12', 'ferritin']),
+  ('Salts & minerals', ['sodium', 'potassium', 'calcium']),
+];
+
+String categoryOf(String key) {
+  for (final (name, keys) in testCategories) {
+    if (keys.contains(key)) return name;
+  }
+  return 'Other';
 }
 
 String formatNumber(double v) {
