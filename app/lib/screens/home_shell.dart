@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'history_screen.dart';
+import 'medicines_screen.dart';
 import 'scan_screen.dart';
 import 'settings_screen.dart';
 import 'trends_screen.dart';
@@ -21,6 +22,7 @@ class _HomeShellState extends State<HomeShell> {
     (Icons.home_outlined, Icons.home_rounded, 'Home'),
     (Icons.folder_outlined, Icons.folder_rounded, 'Reports'),
     (Icons.insights_outlined, Icons.insights_rounded, 'Trends'),
+    (Icons.medication_outlined, Icons.medication_rounded, 'Medicines'),
     (Icons.settings_outlined, Icons.settings_rounded, 'Settings'),
   ];
 
@@ -29,9 +31,15 @@ class _HomeShellState extends State<HomeShell> {
   @override
   Widget build(BuildContext context) {
     final pages = [
-      ScanScreen(onSaved: () => _go(1), onOpenHistory: () => _go(1)),
+      ScanScreen(
+        onSaved: () => _go(1),
+        onOpenHistory: () => _go(1),
+        onOpenMedicines: () => _go(3),
+        onOpenSettings: () => _go(4),
+      ),
       HistoryScreen(onScan: () => _go(0)),
       TrendsScreen(onScan: () => _go(0)),
+      const MedicinesScreen(),
       const SettingsScreen(),
     ];
     final wide = MediaQuery.sizeOf(context).width >= 720;

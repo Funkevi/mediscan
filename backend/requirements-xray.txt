@@ -1,0 +1,6 @@
+# Optional: chest X-ray screening (POST /xray). CPU-only PyTorch keeps the
+# install small; the model weights (~27 MB) download on first use.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch>=2.5
+torchvision>=0.20
+torchxrayvision==1.5.7

@@ -13,7 +13,12 @@ services:
       retries: 10
 
   api:
-    build: ./backend
+    build:
+      context: ./backend
+      args:
+        WITH_XRAY: ${WITH_XRAY:-false}
+    volumes:
+      - models:/srv/models
     environment:
       DATABASE_URL: postgresql+psycopg://mediscan:${POSTGRES_PASSWORD:-mediscan}@db:5432/mediscan
       OLLAMA_URL: ${OLLAMA_URL:-}
@@ -39,3 +44,4 @@ services:
 volumes:
   pgdata:
   ollama:
+  models:

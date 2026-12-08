@@ -9,11 +9,20 @@ import '../services/document_reader.dart';
 import '../services/ocr/ocr_service.dart';
 import '../widgets/app_scope.dart';
 import 'result_screen.dart';
+import 'xray_screen.dart';
 
 class ScanScreen extends StatefulWidget {
   final VoidCallback onSaved;
   final VoidCallback onOpenHistory;
-  const ScanScreen({super.key, required this.onSaved, required this.onOpenHistory});
+  final VoidCallback onOpenMedicines;
+  final VoidCallback onOpenSettings;
+  const ScanScreen({
+    super.key,
+    required this.onSaved,
+    required this.onOpenHistory,
+    required this.onOpenMedicines,
+    required this.onOpenSettings,
+  });
 
   @override
   State<ScanScreen> createState() => _ScanScreenState();
@@ -173,6 +182,29 @@ class _ScanScreenState extends State<ScanScreen> {
                   ]),
                 ),
               ],
+              const SizedBox(height: 14),
+              Row(children: [
+                Expanded(
+                  child: _QuickAction(
+                    icon: Icons.medical_information_rounded,
+                    color: const Color(0xFF2563EB),
+                    title: 'Chest X-ray',
+                    subtitle: 'Screen for 18 findings',
+                    onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                        builder: (_) => XrayScreen(onOpenSettings: widget.onOpenSettings))),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _QuickAction(
+                    icon: Icons.medication_rounded,
+                    color: const Color(0xFF7C3AED),
+                    title: 'Medicines',
+                    subtitle: 'Uses, side effects',
+                    onTap: widget.onOpenMedicines,
+                  ),
+                ),
+              ]),
               if (latest != null) ...[
                 const SizedBox(height: 24),
                 SectionTitle('Your latest report',
@@ -245,7 +277,6 @@ class _UploadCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final dark = Theme.of(context).brightness == Brightness.dark;
 
@@ -426,6 +457,35 @@ class _StepCard extends StatelessWidget {
             ]),
           ),
         ]),
+      ),
+    );
+  }
+}
+
+class _QuickAction extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  final String title, subtitle;
+  final VoidCallback onTap;
+  const _QuickAction({required this.icon, required this.color, required this.title, required this.subtitle, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    return GlassCard(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            IconBadge(icon, color: color),
+            const SizedBox(height: 10),
+            Text(title, style: tt.titleSmall),
+            Text(subtitle, style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant), maxLines: 1, overflow: TextOverflow.ellipsis),
+          ]),
+        ),
       ),
     );
   }

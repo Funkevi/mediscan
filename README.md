@@ -68,7 +68,7 @@ It does all of this **offline**. Health data is sensitive, so the core pipeline 
 
 | | |
 |---|---|
-| 📷 **Scan or import** | Take a photo, choose an image, or paste text copied from a PDF report |
+| 📷 **Scan or import** | Upload a **PDF** or image, take a photo, or paste text. Text PDFs are read directly; scanned PDFs are OCR'd page by page |
 | 🔒 **On-device OCR** | ML Kit on phones, tesseract.js in the browser and Tesseract on desktop, so nothing leaves the device |
 | 🧠 **Smart parser** | Recognises **24 common tests** under nearly 90 names and abbreviations (`Hb`, `HGB`, `Haemoglobin`, …) |
 | 📏 **Uses your lab's range** | Reads the reference range printed on the report (`13.0 - 17.0`, `< 200`, `> 40`) and falls back to standard adult ranges |
@@ -80,7 +80,10 @@ It does all of this **offline**. Health data is sensitive, so the core pipeline 
 | ✏️ **Corrections** | Fix a misread value or remove a wrong match before saving |
 | 📈 **History and trends** | Every report is saved on the device, with a trend chart for each test that shades the normal range |
 | ☁️ **Optional sync** | Two-way sync with a self-hosted FastAPI + PostgreSQL server |
-| 📱 **Adaptive UI** | A bottom navigation bar on phones and a side rail on tablets, desktop and web |
+| 🩻 **Chest X-ray screening** *(optional, server)* | An open research model ([TorchXRayVision](https://github.com/mlmed/torchxrayvision)) checks a chest X-ray for **18 findings** (pneumonia, fluid, enlarged heart, collapsed lung, nodules, fractures and more) and explains each in plain words. A screening aid, not a diagnosis |
+| 💊 **Medicine guide** | 45 common medicines offline (uses, how to take, side effects, when to get help, lab results they change), searchable by brand name. Anything else is looked up in the US FDA's official labels via [openFDA](https://open.fda.gov) |
+| 🔗 **Results ↔ medicines** | Each lab result lists medicines that can change it, e.g. metformin → vitamin B12 |
+| 🪟 **Glass design** | A frosted-glass interface with a bottom bar on phones and a side rail on tablets, desktop and web |
 
 ---
 
@@ -247,6 +250,14 @@ docker compose exec ollama ollama pull qwen2.5:1.5b
 docker compose up -d api
 ```
 
+**Add chest X-ray screening**
+
+```bash
+WITH_XRAY=true docker compose up -d --build api   # installs CPU PyTorch + TorchXRayVision (~700 MB)
+```
+
+The model weights (~28 MB) download on the first X-ray and are kept in the `models` volume. Without Docker: `pip install -r requirements-xray.txt`.
+
 **Without Docker**
 
 ```bash
@@ -279,6 +290,9 @@ Backend environment variables (set them in `.env` when using Docker Compose):
 | `OLLAMA_MODEL` | `qwen2.5:1.5b` | Any Ollama chat model |
 | `LLM_TIMEOUT` | `60` | Seconds to wait for the LLM before falling back to rules |
 | `CORS_ORIGINS` | `*` | Comma-separated allowed origins for the web app |
+| `WITH_XRAY` | `false` | Docker build arg: install the optional chest X-ray model |
+| `XRAY_MODEL` | `densenet121-res224-all` | TorchXRayVision weights to use |
+| `XRAY_CACHE_DIR` | `~/.torchxrayvision` | Where model weights are stored (`/srv/models` in Docker) |
 
 To support more tests or change the explanations, edit [`app/assets/reference_ranges.json`](app/assets/reference_ranges.json). Each entry holds a test's key, name, unit, `low`/`high`, aliases and the plain-language text.
 
@@ -290,7 +304,7 @@ Every endpoint except `/health` needs an `X-Device-Id` header (8–64 alphanumer
 
 | Method | Endpoint | Description |
 |---|---|---|
-| `GET` | `/health` | Service status and whether an LLM is configured |
+| `GET` | `/health` | Service status, and whether an LLM and the X-ray model are available |
 | `PUT` | `/reports/{id}` | Create or replace a report (idempotent upsert) |
 | `GET` | `/reports` | List this device's reports, newest first (`limit`, `offset`) |
 | `GET` | `/reports/{id}` | Get one report |
@@ -298,6 +312,7 @@ Every endpoint except `/health` needs an `X-Device-Id` header (8–64 alphanumer
 | `GET` | `/trends/{key}` | Time series for one test, plus a trend `direction` (`up` / `down` / `flat`) |
 | `POST` | `/summarize` | Plain-language summary of a list of results (`source`: `llm` or `rules`) |
 | `POST` | `/ocr` | Multipart image upload → extracted text (max 10 MB) |
+| `POST` | `/xray` | Multipart chest X-ray image → 18 findings with a score and `level` (`likely` / `possible` / `unlikely`). `422` if it is not an X-ray, `503` if the model is not installed |
 
 <details>
 <summary><b>Example: get a summary</b></summary>
@@ -425,7 +440,7 @@ On every push and pull request, [GitHub Actions](.github/workflows/ci.yml) runs:
 
 ## Privacy and security
 
-- **No account and no tracking.** The app makes no network calls unless you set a server URL.
+- **No account and no tracking.** The app makes no network calls unless you set a server URL, with one exception: when you ask for a medicine's official label, only the medicine's name is sent to openFDA.
 - **OCR runs on the device** on every platform that has a local engine.
 - **You choose to sync.** Turning sync on is an explicit opt-in, and the server can be self-hosted on your own machine.
 - **Data is kept per device:** the server only returns the reports of the device that sent them.
@@ -442,12 +457,16 @@ On every push and pull request, [GitHub Actions](.github/workflows/ci.yml) runs:
 - The default ranges are general adult values. They are not adjusted for age, sex, pregnancy or the lab's method.
 - OCR accuracy depends on photo quality. A flat, well-lit and in-focus photo works best.
 - The rule-based explanations are short, general information, not medical advice.
+- **Chest X-ray screening is not a diagnosis.** The model was trained on public research datasets, can miss findings or flag ones that are not there, and only understands frontal chest X-rays. It cannot read other body parts, CT or MRI. A radiologist must read every X-ray.
+- The medicine guide is general information summarised from public prescribing information. Doses and safety depend on the person: ask a doctor or pharmacist. The official labels are written for US healthcare professionals.
 
 ---
 
 ## Roadmap
 
-- [ ] PDF import with direct text extraction
+- [x] PDF import with direct text extraction
+- [x] Chest X-ray screening and a medicine guide
+- [ ] Explain radiology reports (X-ray, CT, MRI) in plain language
 - [ ] Age- and sex-specific reference ranges
 - [ ] More tests (full liver and kidney panels, iron studies, urine analysis)
 - [ ] More report languages (Hindi and other Indian languages)
@@ -478,6 +497,6 @@ Released under the [MIT License](LICENSE).
 
 ## Acknowledgements
 
-[Flutter](https://flutter.dev) · [Google ML Kit](https://developers.google.com/ml-kit) · [Tesseract OCR](https://github.com/tesseract-ocr/tesseract) · [tesseract.js](https://github.com/naptha/tesseract.js) · [fl_chart](https://github.com/imaNNeo/fl_chart) · [FastAPI](https://fastapi.tiangolo.com) · [Ollama](https://ollama.com) · [Qwen2.5](https://github.com/QwenLM/Qwen2.5)
+[Flutter](https://flutter.dev) · [Google ML Kit](https://developers.google.com/ml-kit) · [Tesseract OCR](https://github.com/tesseract-ocr/tesseract) · [tesseract.js](https://github.com/naptha/tesseract.js) · [fl_chart](https://github.com/imaNNeo/fl_chart) · [FastAPI](https://fastapi.tiangolo.com) · [TorchXRayVision](https://github.com/mlmed/torchxrayvision) · [openFDA](https://open.fda.gov) · [pdfrx](https://github.com/espresso3389/pdfrx) · [Ollama](https://ollama.com) · [Qwen2.5](https://github.com/QwenLM/Qwen2.5)
 
 <div align="center"><sub>Built with Flutter and FastAPI. If this helped you, consider giving it a ⭐</sub></div>

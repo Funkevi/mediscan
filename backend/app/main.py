@@ -9,7 +9,7 @@ from PIL import UnidentifiedImageError
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
-from . import models, schemas, summarizer
+from . import models, schemas, summarizer, xray
 from .db import Base, engine, get_db
 from .ocr import OcrNotAvailable, image_to_text
 
@@ -51,7 +51,7 @@ Device = Annotated[str, Depends(device_id)]
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "llm": bool(summarizer.OLLAMA_URL)}
+    return {"status": "ok", "llm": bool(summarizer.OLLAMA_URL), "xray": xray.available()}
 
 
 @app.put("/reports/{report_id}", response_model=schemas.ReportOut)
@@ -150,3 +150,30 @@ async def ocr(_: Device, file: UploadFile = File(...)):
     except (UnidentifiedImageError, OSError):
         raise HTTPException(400, "The file is not a readable image")
     return schemas.OcrOut(text=text, engine="tesseract")
+
+
+XRAY_DISCLAIMER = (
+    "Screening by an open research model (TorchXRayVision). It can miss problems and flag ones that are "
+    "not there, and it only understands chest X-rays. It is not a diagnosis: a radiologist or doctor must "
+    "read the X-ray."
+)
+
+
+@app.post("/xray", response_model=schemas.XrayOut)
+async def analyse_xray(_: Device, file: UploadFile = File(...)):
+    data = await file.read(MAX_UPLOAD + 1)
+    if len(data) > MAX_UPLOAD:
+        raise HTTPException(413, "Image is larger than 10 MB")
+    try:
+        findings = await run_in_threadpool(xray.analyse, data)
+    except xray.XrayNotAvailable as exc:
+        raise HTTPException(503, str(exc))
+    except xray.NotAChestXray as exc:
+        raise HTTPException(422, str(exc))
+    except ValueError as exc:
+        raise HTTPException(400, str(exc))
+    return schemas.XrayOut(
+        model=xray.MODEL_NAME,
+        findings=[schemas.XrayFinding(**f.__dict__) for f in findings],
+        disclaimer=XRAY_DISCLAIMER,
+    )

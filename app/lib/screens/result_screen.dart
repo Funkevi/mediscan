@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../models/models.dart';
+import '../services/medicine_service.dart';
+import 'medicines_screen.dart';
 import '../widgets/app_scope.dart';
 
 class ResultScreen extends StatefulWidget {
@@ -434,6 +436,7 @@ class _ResultTileState extends State<_ResultTile> {
                   decoration: BoxDecoration(color: s.bg.withValues(alpha: 0.6), borderRadius: BorderRadius.circular(14)),
                   child: Text(widget.explanation, style: tt.bodyMedium?.copyWith(height: 1.45)),
                 ),
+                _AffectingMedicines(testKey: r.key),
                 const SizedBox(height: 4),
                 Wrap(spacing: 4, children: [
                   TextButton.icon(onPressed: widget.onEdit, icon: const Icon(Icons.edit_rounded, size: 16), label: const Text('Correct value')),
@@ -444,6 +447,45 @@ class _ResultTileState extends State<_ResultTile> {
           ]),
         ),
       ),
+    );
+  }
+}
+
+/// "Medicines that can change this result", linking to the medicine guide.
+class _AffectingMedicines extends StatelessWidget {
+  final String testKey;
+  const _AffectingMedicines({required this.testKey});
+
+  @override
+  Widget build(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    return FutureBuilder<List<(Medicine, String)>>(
+      future: AppScope.read(context).medicines.affecting(testKey),
+      builder: (context, snap) {
+        final meds = snap.data ?? const [];
+        if (meds.isEmpty) return const SizedBox.shrink();
+        return Padding(
+          padding: const EdgeInsets.only(top: 10),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('Medicines that can change this result',
+                style: tt.labelLarge?.copyWith(color: cs.onSurfaceVariant)),
+            const SizedBox(height: 6),
+            Wrap(spacing: 6, runSpacing: 6, children: [
+              for (final (m, note) in meds.take(8))
+                Tooltip(
+                  message: note,
+                  child: ActionChip(
+                    avatar: const Icon(Icons.medication_rounded, size: 16),
+                    label: Text(m.name),
+                    onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                        builder: (_) => MedicineDetailScreen(medicine: m, name: m.name))),
+                  ),
+                ),
+            ]),
+          ]),
+        );
+      },
     );
   }
 }

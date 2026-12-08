@@ -70,3 +70,17 @@ class SummarizeOut(BaseModel):
 class OcrOut(BaseModel):
     text: str
     engine: str
+
+
+class XrayFinding(BaseModel):
+    key: str
+    name: str
+    probability: float
+    level: Literal["likely", "possible", "unlikely"]
+    about: str
+
+
+class XrayOut(BaseModel):
+    model: str
+    findings: list[XrayFinding]
+    disclaimer: str

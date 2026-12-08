@@ -39,6 +39,23 @@ class ApiClient {
     return (jsonDecode(res.body) as Map<String, dynamic>)['text'] as String;
   }
 
+  /// Chest X-ray screening (needs the server's optional X-ray model).
+  Future<XrayResult> xray(Uint8List bytes, String filename) async {
+    final req = http.MultipartRequest('POST', _u('/xray'))
+      ..headers['X-Device-Id'] = deviceId
+      ..files.add(http.MultipartFile.fromBytes('file', bytes, filename: filename));
+    final res = await http.Response.fromStream(await _http.send(req).timeout(const Duration(seconds: 120)));
+    if (res.statusCode == 422 || res.statusCode == 503 || res.statusCode == 400 || res.statusCode == 413) {
+      String detail = res.body;
+      try {
+        detail = (jsonDecode(res.body) as Map)['detail'] as String;
+      } catch (_) {}
+      throw XrayRejected(res.statusCode, detail);
+    }
+    _check(res);
+    return XrayResult.fromJson(jsonDecode(res.body) as Map<String, dynamic>);
+  }
+
   /// Returns (summary, source) where source is 'llm' or 'rules'.
   Future<(String, String)> summarize(List<LabResult> results) async {
     final res = await _http
@@ -85,4 +102,38 @@ class ApiException implements Exception {
   ApiException(this.status, this.body);
   @override
   String toString() => 'Server error $status: $body';
+}
+
+/// The server refused the image (not an X-ray, too big, model not installed).
+class XrayRejected implements Exception {
+  final int status;
+  final String message;
+  XrayRejected(this.status, this.message);
+  @override
+  String toString() => message;
+}
+
+class XrayFinding {
+  final String key, name, level, about;
+  final double probability;
+  const XrayFinding({required this.key, required this.name, required this.level, required this.about, required this.probability});
+  factory XrayFinding.fromJson(Map<String, dynamic> j) => XrayFinding(
+        key: j['key'] as String,
+        name: j['name'] as String,
+        level: j['level'] as String,
+        about: j['about'] as String,
+        probability: (j['probability'] as num).toDouble(),
+      );
+}
+
+class XrayResult {
+  final String model;
+  final String disclaimer;
+  final List<XrayFinding> findings;
+  const XrayResult({required this.model, required this.disclaimer, required this.findings});
+  factory XrayResult.fromJson(Map<String, dynamic> j) => XrayResult(
+        model: j['model'] as String,
+        disclaimer: j['disclaimer'] as String,
+        findings: [for (final f in j['findings'] as List) XrayFinding.fromJson(f as Map<String, dynamic>)],
+      );
 }

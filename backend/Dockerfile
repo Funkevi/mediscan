@@ -6,13 +6,19 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /srv
-COPY requirements.txt .
+COPY requirements.txt requirements-xray.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
+
+# Optional chest X-ray screening (adds ~700 MB): build with WITH_XRAY=true.
+ARG WITH_XRAY=false
+RUN if [ "$WITH_XRAY" = "true" ]; then pip install --no-cache-dir -r requirements-xray.txt; fi
 
 COPY app ./app
 
-RUN useradd --create-home appuser
+RUN useradd --create-home appuser && mkdir -p /srv/models && chown appuser /srv/models
 USER appuser
+# X-ray model weights (~28 MB) download here on first use.
+ENV XRAY_CACHE_DIR=/srv/models
 
 EXPOSE 8000
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

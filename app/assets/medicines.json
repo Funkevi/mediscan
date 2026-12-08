@@ -1,0 +1,1438 @@
+{
+ "_note": "General information for education only, summarised from public prescribing information. Not a substitute for advice from a doctor or pharmacist.",
+ "medicines": [
+  {
+   "name": "Allopurinol",
+   "aliases": [
+    "Zyloric",
+    "Zyloprim"
+   ],
+   "drugClass": "Xanthine oxidase inhibitor (gout prevention)",
+   "uses": "Preventing gout attacks and kidney stones by lowering uric acid.",
+   "howToTake": "Once a day after food, with plenty of water. Gout can flare in the first weeks; keep taking it.",
+   "sideEffects": [
+    "Skin rash",
+    "Upset stomach"
+   ],
+   "getHelp": [
+    "Any skin rash, especially with fever, blisters or mouth sores: stop and get help",
+    "Yellow skin or eyes"
+   ],
+   "cautions": [
+    "Dose depends on kidney function",
+    "Important interactions with azathioprine and mercaptopurine"
+   ],
+   "tests": [
+    {
+     "key": "uric_acid",
+     "note": "Should lower uric acid"
+    },
+    {
+     "key": "alt",
+     "note": "Can raise liver enzymes"
+    },
+    {
+     "key": "creatinine",
+     "note": "Kidney function guides the dose"
+    }
+   ]
+  },
+  {
+   "name": "Alprazolam",
+   "aliases": [
+    "Xanax",
+    "Alprax",
+    "Restyl"
+   ],
+   "drugClass": "Benzodiazepine",
+   "uses": "Short-term relief of severe anxiety and panic disorder.",
+   "howToTake": "Only as prescribed and usually for a short time. It can cause dependence; stopping is done slowly.",
+   "sideEffects": [
+    "Drowsiness, dizziness",
+    "Poor memory or concentration"
+   ],
+   "getHelp": [
+    "Slow or shallow breathing, especially with opioids or alcohol",
+    "Very unusual behaviour or confusion"
+   ],
+   "cautions": [
+    "Never mix with alcohol or opioid painkillers",
+    "Do not drive if drowsy"
+   ],
+   "tests": []
+  },
+  {
+   "name": "Amlodipine",
+   "aliases": [
+    "Norvasc",
+    "Amlong",
+    "Amlopres",
+    "Stamlo"
+   ],
+   "drugClass": "Calcium channel blocker (blood pressure medicine)",
+   "uses": "High blood pressure and angina (chest pain from the heart).",
+   "howToTake": "Once a day, at the same time each day.",
+   "sideEffects": [
+    "Swollen ankles",
+    "Flushing, headache",
+    "Dizziness"
+   ],
+   "getHelp": [
+    "Chest pain that is worse or more frequent",
+    "Fainting"
+   ],
+   "cautions": [
+    "Avoid large amounts of grapefruit juice",
+    "Stand up slowly if you feel dizzy"
+   ],
+   "tests": []
+  },
+  {
+   "name": "Amoxicillin",
+   "aliases": [
+    "Mox",
+    "Amoxil",
+    "Augmentin (with clavulanate)"
+   ],
+   "drugClass": "Penicillin antibiotic",
+   "uses": "Bacterial infections such as ear, throat, chest, urinary and dental infections.",
+   "howToTake": "Take at evenly spaced times, with or without food. Finish the whole course even if you feel better.",
+   "sideEffects": [
+    "Diarrhoea, nausea",
+    "Mild skin rash"
+   ],
+   "getHelp": [
+    "Hives, swelling of the lips or throat, trouble breathing: serious allergy",
+    "Severe or bloody diarrhoea",
+    "Skin blistering or peeling"
+   ],
+   "cautions": [
+    "Do not take if you are allergic to penicillin",
+    "Can make the combined contraceptive pill less reliable if it causes vomiting or diarrhoea"
+   ],
+   "tests": []
+  },
+  {
+   "name": "Aspirin",
+   "aliases": [
+    "acetylsalicylic acid",
+    "Ecosprin",
+    "Disprin",
+    "Bayer"
+   ],
+   "drugClass": "Antiplatelet and pain reliever (NSAID)",
+   "uses": "Low dose (75 to 150 mg) helps prevent heart attacks and strokes in people at risk. Higher doses treat pain and fever.",
+   "howToTake": "Low-dose aspirin is usually taken once a day with food. Only take it for heart protection if a doctor advises it.",
+   "sideEffects": [
+    "Indigestion",
+    "Bruising more easily"
+   ],
+   "getHelp": [
+    "Black stools, vomiting blood or unusual bleeding",
+    "Wheezing or swelling of the face",
+    "Ringing in the ears (at high doses)"
+   ],
+   "cautions": [
+    "Not for children under 16 (risk of Reye's syndrome)",
+    "Higher bleeding risk with blood thinners, clopidogrel and other NSAIDs"
+   ],
+   "tests": [
+    {
+     "key": "hemoglobin",
+     "note": "Slow bleeding from the stomach can lower haemoglobin"
+    },
+    {
+     "key": "uric_acid",
+     "note": "Low doses can raise uric acid"
+    }
+   ]
+  },
+  {
+   "name": "Atorvastatin",
+   "aliases": [
+    "Lipitor",
+    "Atorva",
+    "Storvas"
+   ],
+   "drugClass": "Statin (cholesterol medicine)",
+   "uses": "Lowers LDL cholesterol to reduce the risk of heart attack and stroke.",
+   "howToTake": "Once a day, at any time, with or without food.",
+   "sideEffects": [
+    "Muscle aches",
+    "Headache, indigestion"
+   ],
+   "getHelp": [
+    "Unexplained muscle pain, tenderness or weakness, especially with dark urine",
+    "Yellow skin or eyes"
+   ],
+   "cautions": [
+    "Avoid large amounts of grapefruit juice",
+    "Some antibiotics and antifungals increase side effects",
+    "Not for pregnancy"
+   ],
+   "tests": [
+    {
+     "key": "ldl",
+     "note": "Should lower LDL cholesterol"
+    },
+    {
+     "key": "cholesterol_total",
+     "note": "Should lower total cholesterol"
+    },
+    {
+     "key": "alt",
+     "note": "Can raise liver enzymes; checked after starting"
+    },
+    {
+     "key": "glucose_fasting",
+     "note": "Can slightly raise blood sugar"
+    }
+   ]
+  },
+  {
+   "name": "Azithromycin",
+   "aliases": [
+    "Azithral",
+    "Zithromax",
+    "Azee"
+   ],
+   "drugClass": "Macrolide antibiotic",
+   "uses": "Chest, sinus, throat, ear and skin infections, and some sexually transmitted infections.",
+   "howToTake": "Usually once a day for 3 to 5 days. Take at the same time each day.",
+   "sideEffects": [
+    "Diarrhoea, nausea, stomach pain"
+   ],
+   "getHelp": [
+    "Fast or irregular heartbeat, fainting",
+    "Yellow skin or eyes",
+    "Severe or bloody diarrhoea"
+   ],
+   "cautions": [
+    "Care with other medicines that affect heart rhythm",
+    "Antacids with aluminium or magnesium should be taken at a different time"
+   ],
+   "tests": [
+    {
+     "key": "alt",
+     "note": "Can occasionally raise liver enzymes"
+    }
+   ]
+  },
+  {
+   "name": "Cetirizine",
+   "aliases": [
+    "Zyrtec",
+    "Okacet",
+    "Cetzine",
+    "Alerid"
+   ],
+   "drugClass": "Antihistamine",
+   "uses": "Hay fever, itchy skin, hives and other allergies.",
+   "howToTake": "Once a day. Some people prefer it in the evening because it can cause drowsiness.",
+   "sideEffects": [
+    "Drowsiness",
+    "Dry mouth, headache"
+   ],
+   "getHelp": [
+    "Swelling of the face or throat, trouble breathing (seek emergency help)"
+   ],
+   "cautions": [
+    "Alcohol increases drowsiness",
+    "Take care driving until you know how it affects you"
+   ],
+   "tests": []
+  },
+  {
+   "name": "Cholecalciferol",
+   "aliases": [
+    "vitamin D3",
+    "Calcirol",
+    "Uprise D3",
+    "D-Rise"
+   ],
+   "drugClass": "Vitamin D supplement",
+   "uses": "Treating and preventing vitamin D deficiency, and supporting bone health.",
+   "howToTake": "Often taken weekly or monthly in high-dose sachets or capsules, or daily at lower doses, with a meal containing some fat.",
+   "sideEffects": [
+    "Usually none at normal doses"
+   ],
+   "getHelp": [
+    "Too much: thirst, passing a lot of urine, nausea, confusion (high calcium)"
+   ],
+   "cautions": [
+    "Do not take more than prescribed; it builds up in the body"
+   ],
+   "tests": [
+    {
+     "key": "vitamin_d",
+     "note": "Should raise vitamin D levels over 2 to 3 months"
+    },
+    {
+     "key": "calcium",
+     "note": "High doses can raise calcium"
+    }
+   ]
+  },
+  {
+   "name": "Ciprofloxacin",
+   "aliases": [
+    "Ciplox",
+    "Cipro"
+   ],
+   "drugClass": "Fluoroquinolone antibiotic",
+   "uses": "Urinary, gut and some other bacterial infections.",
+   "howToTake": "Take with water. Keep 2 hours apart from milk, antacids, calcium, iron or zinc supplements.",
+   "sideEffects": [
+    "Nausea, diarrhoea",
+    "Dizziness"
+   ],
+   "getHelp": [
+    "Tendon pain or swelling (especially the heel): stop and get advice",
+    "Numbness, tingling or burning in hands or feet",
+    "Fast heartbeat, fainting, severe diarrhoea"
+   ],
+   "cautions": [
+    "Higher tendon risk over 60 and with steroids",
+    "Can affect blood sugar in people with diabetes"
+   ],
+   "tests": [
+    {
+     "key": "glucose_fasting",
+     "note": "Can raise or lower blood sugar"
+    }
+   ]
+  },
+  {
+   "name": "Clopidogrel",
+   "aliases": [
+    "Plavix",
+    "Clopilet",
+    "Deplatt"
+   ],
+   "drugClass": "Antiplatelet (blood thinner)",
+   "uses": "Prevents clots after a heart attack, stroke or stent.",
+   "howToTake": "Once a day. Do not stop without asking your heart doctor, especially after a stent.",
+   "sideEffects": [
+    "Bruising, nosebleeds",
+    "Indigestion, diarrhoea"
+   ],
+   "getHelp": [
+    "Black stools, vomiting blood, blood in urine",
+    "Severe headache or sudden confusion",
+    "Purple spots with fever"
+   ],
+   "cautions": [
+    "Bleeding risk is higher with aspirin, NSAIDs and warfarin",
+    "Omeprazole and esomeprazole can reduce its effect",
+    "Tell your dentist or surgeon you take it"
+   ],
+   "tests": [
+    {
+     "key": "hemoglobin",
+     "note": "Bleeding can lower haemoglobin"
+    },
+    {
+     "key": "platelets",
+     "note": "Rarely lowers platelets"
+    }
+   ]
+  },
+  {
+   "name": "Diclofenac",
+   "aliases": [
+    "Voveran",
+    "Voltaren",
+    "Voltarol"
+   ],
+   "drugClass": "Non-steroidal anti-inflammatory drug (NSAID)",
+   "uses": "Pain and inflammation from arthritis, sprains, back pain and other injuries. Also available as a gel.",
+   "howToTake": "Tablets are taken with or after food. The gel is rubbed onto the painful area.",
+   "sideEffects": [
+    "Indigestion, stomach pain, nausea",
+    "Headache, dizziness"
+   ],
+   "getHelp": [
+    "Black stools or vomiting blood",
+    "Chest pain or sudden breathlessness",
+    "Severe allergic reaction"
+   ],
+   "cautions": [
+    "Avoid with other NSAIDs",
+    "Extra care in heart disease, kidney disease or with blood thinners"
+   ],
+   "tests": [
+    {
+     "key": "creatinine",
+     "note": "Can reduce kidney function"
+    },
+    {
+     "key": "alt",
+     "note": "Can raise liver enzymes"
+    }
+   ]
+  },
+  {
+   "name": "Domperidone",
+   "aliases": [
+    "Domstal",
+    "Motilium"
+   ],
+   "drugClass": "Anti-sickness medicine",
+   "uses": "Nausea, vomiting and bloating.",
+   "howToTake": "Before meals, for the shortest time possible (usually no more than a week).",
+   "sideEffects": [
+    "Dry mouth",
+    "Headache"
+   ],
+   "getHelp": [
+    "Fast or irregular heartbeat, fainting"
+   ],
+   "cautions": [
+    "Not with some antifungals and antibiotics that affect heart rhythm",
+    "Not usually for people with heart disease"
+   ],
+   "tests": []
+  },
+  {
+   "name": "Doxycycline",
+   "aliases": [
+    "Doxy",
+    "Vibramycin"
+   ],
+   "drugClass": "Tetracycline antibiotic",
+   "uses": "Chest infections, acne, some sexually transmitted infections, and malaria prevention.",
+   "howToTake": "Swallow with a full glass of water while sitting or standing; do not lie down for 30 minutes. Keep apart from milk, antacids and iron.",
+   "sideEffects": [
+    "Nausea, indigestion",
+    "Sunburn more easily"
+   ],
+   "getHelp": [
+    "Pain on swallowing or chest pain after a dose",
+    "Severe headache with blurred vision",
+    "Severe allergic reaction"
+   ],
+   "cautions": [
+    "Not for pregnancy or children under 12 (affects teeth and bones)",
+    "Use sun protection"
+   ],
+   "tests": []
+  },
+  {
+   "name": "Escitalopram",
+   "aliases": [
+    "Lexapro",
+    "Nexito",
+    "Cipralex"
+   ],
+   "drugClass": "SSRI antidepressant",
+   "uses": "Depression and anxiety.",
+   "howToTake": "Once a day. It can take a few weeks to work. Do not stop suddenly.",
+   "sideEffects": [
+    "Nausea",
+    "Headache, sweating",
+    "Sexual side effects"
+   ],
+   "getHelp": [
+    "Thoughts of self-harm or suicide",
+    "Fast or irregular heartbeat, fainting",
+    "Serotonin syndrome (agitation, fever, shaking)"
+   ],
+   "cautions": [
+    "Care with other medicines that affect heart rhythm or serotonin"
+   ],
+   "tests": [
+    {
+     "key": "sodium",
+     "note": "Can lower sodium"
+    }
+   ]
+  },
+  {
+   "name": "Famotidine",
+   "aliases": [
+    "Pepcid",
+    "Famocid"
+   ],
+   "drugClass": "H2 blocker (stomach acid reducer)",
+   "uses": "Heartburn, indigestion and stomach ulcers.",
+   "howToTake": "Once or twice a day, with or without food.",
+   "sideEffects": [
+    "Headache",
+    "Constipation or diarrhoea"
+   ],
+   "getHelp": [
+    "Fast or irregular heartbeat",
+    "Confusion (more likely in older people with kidney problems)"
+   ],
+   "cautions": [
+    "Dose is lowered in kidney disease"
+   ],
+   "tests": []
+  },
+  {
+   "name": "Ferrous sulfate",
+   "aliases": [
+    "iron tablets",
+    "ferrous fumarate",
+    "ferrous ascorbate",
+    "Livogen",
+    "Orofer",
+    "Feronia"
+   ],
+   "drugClass": "Iron supplement",
+   "uses": "Iron deficiency and iron-deficiency anaemia.",
+   "howToTake": "Best absorbed on an empty stomach with water or orange juice; take with food if it upsets the stomach. Keep 2 hours apart from tea, coffee, milk, antacids and levothyroxine.",
+   "sideEffects": [
+    "Black stools (harmless)",
+    "Constipation, nausea, stomach pain"
+   ],
+   "getHelp": [
+    "Black, sticky stools with stomach pain or vomiting blood",
+    "Accidental overdose in a child is an emergency"
+   ],
+   "cautions": [
+    "Keep out of reach of children"
+   ],
+   "tests": [
+    {
+     "key": "hemoglobin",
+     "note": "Should rise within a few weeks"
+    },
+    {
+     "key": "ferritin",
+     "note": "Iron stores rise more slowly, over months"
+    }
+   ]
+  },
+  {
+   "name": "Folic acid",
+   "aliases": [
+    "folate",
+    "Folvite"
+   ],
+   "drugClass": "B vitamin",
+   "uses": "Before and in early pregnancy to protect the baby's spine, and for folate-deficiency anaemia.",
+   "howToTake": "Once a day.",
+   "sideEffects": [
+    "Usually none"
+   ],
+   "getHelp": [
+    "Severe allergic reaction (rare)"
+   ],
+   "cautions": [
+    "B12 levels are usually checked first, since folic acid can hide B12 deficiency"
+   ],
+   "tests": [
+    {
+     "key": "hemoglobin",
+     "note": "Can raise haemoglobin in folate deficiency"
+    },
+    {
+     "key": "mcv",
+     "note": "Large red cells (high MCV) can return to normal"
+    }
+   ]
+  },
+  {
+   "name": "Furosemide",
+   "aliases": [
+    "Lasix",
+    "Frusemide"
+   ],
+   "drugClass": "Loop diuretic (water pill)",
+   "uses": "Fluid build-up from heart, liver or kidney problems, and sometimes high blood pressure.",
+   "howToTake": "Usually in the morning. You will pass more urine for a few hours after each dose.",
+   "sideEffects": [
+    "Passing a lot of urine",
+    "Dizziness, thirst"
+   ],
+   "getHelp": [
+    "Muscle cramps, weakness or irregular heartbeat",
+    "Ringing in the ears or hearing loss",
+    "Very little urine despite the medicine"
+   ],
+   "cautions": [
+    "Weigh yourself regularly if advised",
+    "Care with other medicines that affect potassium"
+   ],
+   "tests": [
+    {
+     "key": "potassium",
+     "note": "Can lower potassium"
+    },
+    {
+     "key": "sodium",
+     "note": "Can lower sodium"
+    },
+    {
+     "key": "creatinine",
+     "note": "Can rise if you become dehydrated"
+    },
+    {
+     "key": "uric_acid",
+     "note": "Can raise uric acid"
+    }
+   ]
+  },
+  {
+   "name": "Glimepiride",
+   "aliases": [
+    "Amaryl",
+    "Glimy"
+   ],
+   "drugClass": "Sulfonylurea (diabetes medicine)",
+   "uses": "Type 2 diabetes. It makes the pancreas release more insulin.",
+   "howToTake": "Take once a day with breakfast. Do not skip meals.",
+   "sideEffects": [
+    "Low blood sugar (shaking, sweating, hunger)",
+    "Weight gain"
+   ],
+   "getHelp": [
+    "Confusion, fits or passing out from very low blood sugar",
+    "Yellow skin or eyes"
+   ],
+   "cautions": [
+    "Low sugar is more likely with alcohol, missed meals, exercise or kidney problems"
+   ],
+   "tests": [
+    {
+     "key": "hba1c",
+     "note": "Should help bring HbA1c down"
+    },
+    {
+     "key": "glucose_fasting",
+     "note": "Should help bring fasting glucose down"
+    }
+   ]
+  },
+  {
+   "name": "Hydrochlorothiazide",
+   "aliases": [
+    "HCTZ",
+    "Aquazide",
+    "Microzide"
+   ],
+   "drugClass": "Thiazide diuretic (water pill)",
+   "uses": "High blood pressure and fluid build-up.",
+   "howToTake": "Once a day in the morning so you are not up at night passing urine.",
+   "sideEffects": [
+    "Passing more urine",
+    "Dizziness",
+    "Sunburn more easily"
+   ],
+   "getHelp": [
+    "Muscle cramps, weakness or irregular heartbeat (salt imbalance)",
+    "Sudden eye pain or blurred vision"
+   ],
+   "cautions": [
+    "Can trigger gout",
+    "Can affect blood sugar"
+   ],
+   "tests": [
+    {
+     "key": "sodium",
+     "note": "Can lower sodium"
+    },
+    {
+     "key": "potassium",
+     "note": "Can lower potassium"
+    },
+    {
+     "key": "uric_acid",
+     "note": "Can raise uric acid"
+    },
+    {
+     "key": "glucose_fasting",
+     "note": "Can raise blood sugar"
+    },
+    {
+     "key": "calcium",
+     "note": "Can raise calcium"
+    }
+   ]
+  },
+  {
+   "name": "Hydroxychloroquine",
+   "aliases": [
+    "HCQS",
+    "Plaquenil"
+   ],
+   "drugClass": "Antimalarial and immune modulator",
+   "uses": "Rheumatoid arthritis, lupus and some other autoimmune conditions.",
+   "howToTake": "With food or milk. Regular eye checks are needed with long-term use.",
+   "sideEffects": [
+    "Nausea, stomach upset",
+    "Skin rash"
+   ],
+   "getHelp": [
+    "Changes in vision",
+    "Fast or irregular heartbeat, fainting",
+    "Very low blood sugar"
+   ],
+   "cautions": [
+    "Care with other medicines that affect heart rhythm"
+   ],
+   "tests": [
+    {
+     "key": "glucose_fasting",
+     "note": "Can lower blood sugar"
+    }
+   ]
+  },
+  {
+   "name": "Ibuprofen",
+   "aliases": [
+    "Brufen",
+    "Advil",
+    "Motrin",
+    "Nurofen",
+    "Combiflam"
+   ],
+   "drugClass": "Non-steroidal anti-inflammatory drug (NSAID)",
+   "uses": "Pain, fever and inflammation, such as muscle and joint pain, period pain and headache.",
+   "howToTake": "Take with food or milk to protect the stomach. Use the lowest dose that works for the shortest time.",
+   "sideEffects": [
+    "Indigestion, heartburn, nausea",
+    "Headache, dizziness"
+   ],
+   "getHelp": [
+    "Black or tarry stools, vomiting blood: signs of stomach bleeding",
+    "Chest pain, shortness of breath, weakness on one side of the body",
+    "Swelling of the face or throat, wheezing",
+    "Passing much less urine than usual"
+   ],
+   "cautions": [
+    "Avoid with other NSAIDs (diclofenac, naproxen, aspirin for pain)",
+    "Use with caution with blood thinners, some blood pressure medicines and in kidney disease",
+    "Not usually recommended in late pregnancy"
+   ],
+   "tests": [
+    {
+     "key": "creatinine",
+     "note": "Can reduce kidney function, especially with dehydration"
+    },
+    {
+     "key": "potassium",
+     "note": "Can raise potassium"
+    },
+    {
+     "key": "hemoglobin",
+     "note": "Hidden stomach bleeding can lower haemoglobin"
+    }
+   ]
+  },
+  {
+   "name": "Insulin",
+   "aliases": [
+    "Insulin glargine",
+    "Lantus",
+    "Basalog",
+    "NovoRapid",
+    "Humalog",
+    "Mixtard",
+    "Actrapid"
+   ],
+   "drugClass": "Hormone (diabetes treatment)",
+   "uses": "Type 1 diabetes and type 2 diabetes when tablets are not enough.",
+   "howToTake": "Injected under the skin. Timing and dose depend on the type of insulin. Rotate injection sites.",
+   "sideEffects": [
+    "Low blood sugar",
+    "Weight gain",
+    "Redness or lumps at injection sites"
+   ],
+   "getHelp": [
+    "Signs of very low sugar: confusion, fits, passing out (give sugar and get help)",
+    "Very high sugar with vomiting, deep breathing or drowsiness"
+   ],
+   "cautions": [
+    "Always carry a fast source of sugar",
+    "Never share pens or needles"
+   ],
+   "tests": [
+    {
+     "key": "hba1c",
+     "note": "Shows how well insulin is controlling sugar over 3 months"
+    },
+    {
+     "key": "glucose_fasting",
+     "note": "Should help bring fasting glucose down"
+    },
+    {
+     "key": "potassium",
+     "note": "Can lower potassium"
+    }
+   ]
+  },
+  {
+   "name": "Levocetirizine",
+   "aliases": [
+    "Xyzal",
+    "Levocet",
+    "Teczine"
+   ],
+   "drugClass": "Antihistamine",
+   "uses": "Hay fever, allergic rhinitis and hives.",
+   "howToTake": "Once a day, usually in the evening.",
+   "sideEffects": [
+    "Drowsiness",
+    "Dry mouth, tiredness"
+   ],
+   "getHelp": [
+    "Severe allergic reaction"
+   ],
+   "cautions": [
+    "Alcohol increases drowsiness"
+   ],
+   "tests": []
+  },
+  {
+   "name": "Levothyroxine",
+   "aliases": [
+    "Thyronorm",
+    "Eltroxin",
+    "Synthroid",
+    "Thyrox"
+   ],
+   "drugClass": "Thyroid hormone",
+   "uses": "Underactive thyroid (hypothyroidism).",
+   "howToTake": "Once a day on an empty stomach, 30 to 60 minutes before breakfast, with water. Keep 4 hours apart from calcium, iron and antacids.",
+   "sideEffects": [
+    "Usually none at the right dose",
+    "Too high a dose: palpitations, sweating, weight loss, trouble sleeping"
+   ],
+   "getHelp": [
+    "Chest pain or a fast, irregular heartbeat"
+   ],
+   "cautions": [
+    "Takes about 6 weeks for a dose change to show in blood tests",
+    "Coffee and soy can reduce absorption if taken together"
+   ],
+   "tests": [
+    {
+     "key": "tsh",
+     "note": "TSH is used to set the dose; it should come into range"
+    },
+    {
+     "key": "cholesterol_total",
+     "note": "Treating an underactive thyroid can lower cholesterol"
+    }
+   ]
+  },
+  {
+   "name": "Lisinopril",
+   "aliases": [
+    "Zestril",
+    "Lipril",
+    "Listril"
+   ],
+   "drugClass": "ACE inhibitor (blood pressure medicine)",
+   "uses": "High blood pressure, heart failure and after a heart attack.",
+   "howToTake": "Once a day, at the same time each day.",
+   "sideEffects": [
+    "Dry, tickly cough",
+    "Dizziness",
+    "Headache"
+   ],
+   "getHelp": [
+    "Swelling of the face, lips, tongue or throat (can happen even after years)",
+    "Passing much less urine"
+   ],
+   "cautions": [
+    "Not for pregnancy",
+    "Care with potassium supplements, salt substitutes and NSAIDs"
+   ],
+   "tests": [
+    {
+     "key": "potassium",
+     "note": "Can raise potassium"
+    },
+    {
+     "key": "creatinine",
+     "note": "Kidney function is checked after starting"
+    }
+   ]
+  },
+  {
+   "name": "Losartan",
+   "aliases": [
+    "Cozaar",
+    "Losar",
+    "Repace"
+   ],
+   "drugClass": "Angiotensin receptor blocker (ARB)",
+   "uses": "High blood pressure and protecting the kidneys in diabetes.",
+   "howToTake": "Once a day, with or without food.",
+   "sideEffects": [
+    "Dizziness",
+    "Tiredness"
+   ],
+   "getHelp": [
+    "Swelling of the face, lips or tongue",
+    "Passing much less urine"
+   ],
+   "cautions": [
+    "Not for pregnancy",
+    "Care with potassium supplements and NSAIDs"
+   ],
+   "tests": [
+    {
+     "key": "potassium",
+     "note": "Can raise potassium"
+    },
+    {
+     "key": "creatinine",
+     "note": "Kidney function is checked after starting"
+    },
+    {
+     "key": "uric_acid",
+     "note": "Can slightly lower uric acid"
+    }
+   ]
+  },
+  {
+   "name": "Metformin",
+   "aliases": [
+    "Glycomet",
+    "Glucophage",
+    "Gluconorm"
+   ],
+   "drugClass": "Biguanide (diabetes medicine)",
+   "uses": "Type 2 diabetes. It lowers the amount of sugar the liver releases and helps the body use insulin.",
+   "howToTake": "Take with meals to reduce stomach upset. Doses are usually built up slowly.",
+   "sideEffects": [
+    "Diarrhoea, nausea, stomach discomfort (often settles)",
+    "Metallic taste"
+   ],
+   "getHelp": [
+    "Feeling very unwell with fast breathing, severe muscle pain, cold skin and drowsiness: possible lactic acidosis",
+    "Severe vomiting or dehydration: pause and get advice"
+   ],
+   "cautions": [
+    "May need to be stopped before X-ray dye (contrast) scans and surgery",
+    "Dose depends on kidney function",
+    "Limit alcohol"
+   ],
+   "tests": [
+    {
+     "key": "hba1c",
+     "note": "Should help bring HbA1c down"
+    },
+    {
+     "key": "glucose_fasting",
+     "note": "Should help bring fasting glucose down"
+    },
+    {
+     "key": "vitamin_b12",
+     "note": "Long-term use can lower vitamin B12"
+    },
+    {
+     "key": "creatinine",
+     "note": "Kidney function is checked to set the dose"
+    }
+   ]
+  },
+  {
+   "name": "Metoprolol",
+   "aliases": [
+    "Metolar",
+    "Lopressor",
+    "Betaloc",
+    "Toprol"
+   ],
+   "drugClass": "Beta blocker",
+   "uses": "High blood pressure, angina, fast or irregular heartbeat, heart failure and migraine prevention.",
+   "howToTake": "Take with or just after food. Do not stop suddenly; the dose is reduced slowly.",
+   "sideEffects": [
+    "Tiredness, cold hands and feet",
+    "Slow heartbeat, dizziness"
+   ],
+   "getHelp": [
+    "Wheezing or breathlessness",
+    "Very slow heartbeat with fainting",
+    "Worsening swelling or breathlessness"
+   ],
+   "cautions": [
+    "Use with care in asthma",
+    "Can hide the warning signs of low sugar in diabetes"
+   ],
+   "tests": [
+    {
+     "key": "glucose_fasting",
+     "note": "Can mask symptoms of low blood sugar"
+    }
+   ]
+  },
+  {
+   "name": "Metronidazole",
+   "aliases": [
+    "Flagyl",
+    "Metrogyl"
+   ],
+   "drugClass": "Antibiotic and antiprotozoal",
+   "uses": "Gut, dental, gynaecological and some parasitic infections.",
+   "howToTake": "Take with or after food. Finish the course.",
+   "sideEffects": [
+    "Metallic taste, nausea",
+    "Dark urine (harmless)"
+   ],
+   "getHelp": [
+    "Numbness or tingling in hands or feet",
+    "Fits, confusion or trouble walking"
+   ],
+   "cautions": [
+    "Do not drink alcohol during the course and for 48 hours after: it causes severe vomiting and flushing",
+    "Can increase the effect of warfarin"
+   ],
+   "tests": []
+  },
+  {
+   "name": "Montelukast",
+   "aliases": [
+    "Montair",
+    "Singulair",
+    "Montek LC (with levocetirizine)"
+   ],
+   "drugClass": "Leukotriene receptor antagonist",
+   "uses": "Preventing asthma symptoms and treating allergic rhinitis.",
+   "howToTake": "Once a day in the evening. It does not relieve a sudden asthma attack.",
+   "sideEffects": [
+    "Headache",
+    "Stomach pain"
+   ],
+   "getHelp": [
+    "Mood changes, nightmares, agitation, depression or suicidal thoughts",
+    "Pins and needles with a rash and flu-like symptoms"
+   ],
+   "cautions": [
+    "Keep using your reliever inhaler for attacks"
+   ],
+   "tests": []
+  },
+  {
+   "name": "Omeprazole",
+   "aliases": [
+    "Omez",
+    "Prilosec",
+    "Losec"
+   ],
+   "drugClass": "Proton pump inhibitor (stomach acid reducer)",
+   "uses": "Heartburn, acid reflux, stomach ulcers and protecting the stomach while taking NSAIDs.",
+   "howToTake": "Once a day, 30 to 60 minutes before breakfast. Swallow whole.",
+   "sideEffects": [
+    "Headache",
+    "Diarrhoea, stomach pain, wind"
+   ],
+   "getHelp": [
+    "Severe watery diarrhoea",
+    "Difficulty swallowing, vomiting blood or black stools (could be a more serious problem)"
+   ],
+   "cautions": [
+    "Long-term use should be reviewed with a doctor",
+    "Can reduce the effect of clopidogrel"
+   ],
+   "tests": [
+    {
+     "key": "vitamin_b12",
+     "note": "Long-term use can lower vitamin B12"
+    },
+    {
+     "key": "ferritin",
+     "note": "Long-term use can reduce iron absorption"
+    }
+   ]
+  },
+  {
+   "name": "Ondansetron",
+   "aliases": [
+    "Emeset",
+    "Zofran",
+    "Vomikind"
+   ],
+   "drugClass": "Anti-sickness medicine",
+   "uses": "Nausea and vomiting, for example after surgery or chemotherapy, or with stomach bugs.",
+   "howToTake": "Tablets or melt-in-the-mouth tablets as directed.",
+   "sideEffects": [
+    "Headache",
+    "Constipation"
+   ],
+   "getHelp": [
+    "Fast or irregular heartbeat, fainting",
+    "Severe allergic reaction"
+   ],
+   "cautions": [
+    "Care with other medicines that affect heart rhythm"
+   ],
+   "tests": []
+  },
+  {
+   "name": "Pantoprazole",
+   "aliases": [
+    "Pan 40",
+    "Pantocid",
+    "Protonix",
+    "Pan-D (with domperidone)"
+   ],
+   "drugClass": "Proton pump inhibitor (stomach acid reducer)",
+   "uses": "Heartburn, acid reflux and stomach ulcers.",
+   "howToTake": "Once a day, before breakfast. Swallow whole.",
+   "sideEffects": [
+    "Headache",
+    "Diarrhoea, nausea"
+   ],
+   "getHelp": [
+    "Severe watery diarrhoea",
+    "Black stools or vomiting blood"
+   ],
+   "cautions": [
+    "Long-term use should be reviewed with a doctor"
+   ],
+   "tests": [
+    {
+     "key": "vitamin_b12",
+     "note": "Long-term use can lower vitamin B12"
+    }
+   ]
+  },
+  {
+   "name": "Paracetamol",
+   "aliases": [
+    "acetaminophen",
+    "Crocin",
+    "Dolo 650",
+    "Calpol",
+    "Tylenol",
+    "Panadol"
+   ],
+   "drugClass": "Pain reliever and fever reducer",
+   "uses": "Mild to moderate pain (headache, toothache, body ache) and fever.",
+   "howToTake": "Usually taken every 4 to 6 hours as needed, with or without food. Adults should not exceed the maximum daily dose on the label (commonly 4 g a day, lower for people with liver problems or who drink alcohol).",
+   "sideEffects": [
+    "Rarely causes side effects at normal doses"
+   ],
+   "getHelp": [
+    "Taking more than the maximum dose, even once: overdose can seriously damage the liver without early symptoms",
+    "Yellow skin or eyes, dark urine, pain in the upper right belly",
+    "Skin rash, blistering or peeling"
+   ],
+   "cautions": [
+    "Check other medicines (cold and flu remedies) for hidden paracetamol to avoid a double dose",
+    "Regular heavy alcohol use raises the risk of liver damage"
+   ],
+   "tests": [
+    {
+     "key": "alt",
+     "note": "Liver enzymes can rise after high doses or overdose"
+    },
+    {
+     "key": "ast",
+     "note": "Liver enzymes can rise after high doses or overdose"
+    }
+   ]
+  },
+  {
+   "name": "Prednisolone",
+   "aliases": [
+    "Wysolone",
+    "Omnacortil",
+    "prednisone"
+   ],
+   "drugClass": "Corticosteroid",
+   "uses": "Reducing inflammation in asthma, allergies, arthritis, skin and bowel conditions and many others.",
+   "howToTake": "Usually in the morning with food. Do not stop suddenly after more than a few weeks; the dose is reduced gradually.",
+   "sideEffects": [
+    "Increased appetite, weight gain",
+    "Trouble sleeping, mood changes",
+    "Indigestion"
+   ],
+   "getHelp": [
+    "Signs of infection (steroids can hide them)",
+    "Black stools or stomach pain",
+    "Severe mood changes"
+   ],
+   "cautions": [
+    "Raises blood sugar, especially in diabetes",
+    "Long courses can weaken bones"
+   ],
+   "tests": [
+    {
+     "key": "glucose_fasting",
+     "note": "Can raise blood sugar"
+    },
+    {
+     "key": "hba1c",
+     "note": "Longer courses can raise HbA1c"
+    },
+    {
+     "key": "wbc",
+     "note": "Often raises the white cell count"
+    },
+    {
+     "key": "potassium",
+     "note": "Can lower potassium"
+    }
+   ]
+  },
+  {
+   "name": "Rosuvastatin",
+   "aliases": [
+    "Crestor",
+    "Rosuvas",
+    "Rozavel"
+   ],
+   "drugClass": "Statin (cholesterol medicine)",
+   "uses": "Lowers LDL cholesterol to reduce the risk of heart attack and stroke.",
+   "howToTake": "Once a day, with or without food.",
+   "sideEffects": [
+    "Muscle aches",
+    "Headache, stomach pain"
+   ],
+   "getHelp": [
+    "Unexplained muscle pain or weakness with dark urine",
+    "Yellow skin or eyes"
+   ],
+   "cautions": [
+    "Antacids should be taken 2 hours later",
+    "Not for pregnancy"
+   ],
+   "tests": [
+    {
+     "key": "ldl",
+     "note": "Should lower LDL cholesterol"
+    },
+    {
+     "key": "cholesterol_total",
+     "note": "Should lower total cholesterol"
+    },
+    {
+     "key": "alt",
+     "note": "Can raise liver enzymes"
+    },
+    {
+     "key": "creatinine",
+     "note": "Dose may be limited in kidney disease"
+    }
+   ]
+  },
+  {
+   "name": "Salbutamol",
+   "aliases": [
+    "albuterol",
+    "Asthalin",
+    "Ventolin"
+   ],
+   "drugClass": "Short-acting bronchodilator (reliever inhaler)",
+   "uses": "Quick relief of wheezing and breathlessness in asthma and COPD.",
+   "howToTake": "Inhale as needed. Using it more than 3 times a week suggests asthma is not well controlled.",
+   "sideEffects": [
+    "Shaky hands",
+    "Fast heartbeat",
+    "Headache"
+   ],
+   "getHelp": [
+    "The inhaler is not helping or you need it every few hours: get urgent help",
+    "Chest pain"
+   ],
+   "cautions": [
+    "Learn the right inhaler technique; a spacer helps"
+   ],
+   "tests": [
+    {
+     "key": "potassium",
+     "note": "High doses can lower potassium"
+    }
+   ]
+  },
+  {
+   "name": "Sertraline",
+   "aliases": [
+    "Zoloft",
+    "Daxid",
+    "Serta"
+   ],
+   "drugClass": "SSRI antidepressant",
+   "uses": "Depression, anxiety, panic disorder, OCD and PTSD.",
+   "howToTake": "Once a day. It can take 4 to 6 weeks to work fully. Do not stop suddenly.",
+   "sideEffects": [
+    "Nausea, diarrhoea",
+    "Trouble sleeping or drowsiness",
+    "Sexual side effects"
+   ],
+   "getHelp": [
+    "Thoughts of self-harm or suicide, especially early on or in young people",
+    "Agitation, high temperature, shaking and confusion (serotonin syndrome)",
+    "Unusual bleeding"
+   ],
+   "cautions": [
+    "Avoid with other serotonin medicines like tramadol unless a doctor agrees",
+    "Higher bleeding risk with NSAIDs and blood thinners"
+   ],
+   "tests": [
+    {
+     "key": "sodium",
+     "note": "Can lower sodium, especially in older people"
+    }
+   ]
+  },
+  {
+   "name": "Sitagliptin",
+   "aliases": [
+    "Januvia",
+    "Istavel",
+    "Janumet (with metformin)"
+   ],
+   "drugClass": "DPP-4 inhibitor (diabetes medicine)",
+   "uses": "Type 2 diabetes, alone or with other diabetes medicines.",
+   "howToTake": "Once a day, with or without food.",
+   "sideEffects": [
+    "Headache",
+    "Stuffy nose, sore throat"
+   ],
+   "getHelp": [
+    "Severe, constant belly pain spreading to the back: possible pancreatitis",
+    "Blistering skin",
+    "Severe joint pain"
+   ],
+   "cautions": [
+    "Dose is lowered in kidney disease"
+   ],
+   "tests": [
+    {
+     "key": "hba1c",
+     "note": "Should help bring HbA1c down"
+    }
+   ]
+  },
+  {
+   "name": "Telmisartan",
+   "aliases": [
+    "Telma",
+    "Micardis",
+    "Telsartan"
+   ],
+   "drugClass": "Angiotensin receptor blocker (ARB)",
+   "uses": "High blood pressure and protecting the heart and kidneys.",
+   "howToTake": "Once a day, with or without food.",
+   "sideEffects": [
+    "Dizziness",
+    "Back pain, sinus symptoms"
+   ],
+   "getHelp": [
+    "Swelling of the face, lips or tongue",
+    "Passing much less urine",
+    "Very slow or irregular heartbeat"
+   ],
+   "cautions": [
+    "Not for pregnancy",
+    "Care with potassium supplements, salt substitutes and NSAIDs"
+   ],
+   "tests": [
+    {
+     "key": "potassium",
+     "note": "Can raise potassium"
+    },
+    {
+     "key": "creatinine",
+     "note": "Kidney function is checked after starting"
+    }
+   ]
+  },
+  {
+   "name": "Tramadol",
+   "aliases": [
+    "Ultram",
+    "Tramazac",
+    "Contramal"
+   ],
+   "drugClass": "Opioid painkiller",
+   "uses": "Moderate to severe pain.",
+   "howToTake": "As prescribed, for the shortest time. It can cause dependence.",
+   "sideEffects": [
+    "Nausea, constipation",
+    "Dizziness, drowsiness"
+   ],
+   "getHelp": [
+    "Slow or shallow breathing, extreme sleepiness",
+    "Fits",
+    "Agitation, fever and shaking (serotonin syndrome)"
+   ],
+   "cautions": [
+    "Do not mix with alcohol, sleeping pills or benzodiazepines",
+    "Care with antidepressants"
+   ],
+   "tests": [
+    {
+     "key": "sodium",
+     "note": "Can lower sodium"
+    },
+    {
+     "key": "glucose_fasting",
+     "note": "Can occasionally lower blood sugar"
+    }
+   ]
+  },
+  {
+   "name": "Vitamin B12",
+   "aliases": [
+    "cyanocobalamin",
+    "methylcobalamin",
+    "Neurobion",
+    "Mecobalamin"
+   ],
+   "drugClass": "B vitamin",
+   "uses": "B12 deficiency, which can cause anaemia, tiredness and nerve tingling.",
+   "howToTake": "Tablets daily, or injections for people who cannot absorb B12 from food.",
+   "sideEffects": [
+    "Usually none"
+   ],
+   "getHelp": [
+    "Severe allergic reaction to injections (rare)"
+   ],
+   "cautions": [
+    "Long-term metformin or acid reducers can cause B12 deficiency"
+   ],
+   "tests": [
+    {
+     "key": "vitamin_b12",
+     "note": "Should raise B12 levels"
+    },
+    {
+     "key": "mcv",
+     "note": "Large red cells (high MCV) can return to normal"
+    },
+    {
+     "key": "hemoglobin",
+     "note": "Can raise haemoglobin when deficiency was the cause"
+    }
+   ]
+  },
+  {
+   "name": "Warfarin",
+   "aliases": [
+    "Coumadin",
+    "Warf"
+   ],
+   "drugClass": "Anticoagulant (blood thinner)",
+   "uses": "Prevents and treats blood clots, for example with atrial fibrillation, clots in the legs or lungs, or artificial heart valves.",
+   "howToTake": "Once a day at the same time. The dose is adjusted using regular INR blood tests.",
+   "sideEffects": [
+    "Bruising, bleeding gums"
+   ],
+   "getHelp": [
+    "Black stools, blood in urine, coughing or vomiting blood",
+    "Severe headache, a fall or a blow to the head",
+    "Bleeding that will not stop"
+   ],
+   "cautions": [
+    "Many medicines, antibiotics and herbal remedies change its effect: always check first",
+    "Keep vitamin K foods (leafy greens) steady rather than avoiding them",
+    "Avoid binge drinking"
+   ],
+   "tests": [
+    {
+     "key": "hemoglobin",
+     "note": "Bleeding can lower haemoglobin"
+    }
+   ]
+  }
+ ]
+}

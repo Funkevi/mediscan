@@ -8,6 +8,7 @@ import '../models/models.dart';
 import 'api_client.dart';
 import 'document_reader.dart';
 import 'explainer.dart';
+import 'medicine_service.dart';
 import 'ocr/ocr_service.dart';
 import 'reference_db.dart';
 import 'report_parser.dart';
@@ -28,16 +29,17 @@ class AppState extends ChangeNotifier {
   final ApiClient api;
   late final OcrService ocr = OcrService(api: api);
   late final DocumentReader reader = DocumentReader(ocr);
+  final MedicineService medicines;
 
   List<Report> _reports = [];
   bool syncEnabled;
   String? lastSyncError;
 
-  AppState._(this._prefs, this.refs, this.api, this.syncEnabled)
+  AppState._(this._prefs, this.refs, this.api, this.syncEnabled, this.medicines)
       : parser = ReportParser(refs.analytes),
         explainer = Explainer(refs.analytes);
 
-  static Future<AppState> create({ReferenceDb? refs}) async {
+  static Future<AppState> create({ReferenceDb? refs, MedicineService? medicines}) async {
     final prefs = await SharedPreferences.getInstance();
     var deviceId = prefs.getString(_kDevice);
     if (deviceId == null) {
@@ -50,6 +52,7 @@ class AppState extends ChangeNotifier {
       refs ?? await ReferenceDb.load(),
       ApiClient(baseUrl: prefs.getString(_kBackend) ?? '', deviceId: deviceId),
       prefs.getBool(_kSync) ?? false,
+      medicines ?? MedicineService(),
     );
     state._loadReports();
     return state;
