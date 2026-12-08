@@ -7,8 +7,8 @@ DENTEX and OralXrays-9. It marks tooth decay, infection at the root tip
 about 0.6, so it is a screening hint, not a diagnosis.
 
 Licence: the weights are CC BY-NC 4.0 (non-commercial) and derive from
-Ultralytics YOLO11 (AGPL-3.0). They are downloaded on first use and are not
-part of this repository. Needs `onnxruntime` (requirements-xray.txt).
+Ultralytics YOLO11 (AGPL-3.0). A copy is bundled in app/weights/ (with its
+licence); if it is missing it is downloaded on first use. Needs `onnxruntime` (requirements-xray.txt).
 """
 
 from __future__ import annotations
@@ -21,7 +21,8 @@ from PIL import Image
 from . import models_store
 
 MODEL_FILE = "dental-panoramic-yolo11n.onnx"
-MODEL_URL = "https://huggingface.co/liodon-ai/dental-panoramic-detector/resolve/main/best.onnx"
+MODEL_URL = "https://huggingface.co/liodon-ai/dental-panoramic-detector/resolve/8bef2036b099e80e51f93f24de4b0c0edd366256/best.onnx"
+MODEL_SHA256 = "4cee38b54203634d895ed30a8910f5d7c4cefe22b18f9116b5561d9dd6e83a71"
 CONF = 0.45  # the model card's recommended settings
 IOU = 0.35
 SIZE = 640
@@ -82,7 +83,12 @@ def _load():
                 raise DentalNotAvailable(
                     "Dental X-ray analysis is not installed on this server (pip install -r requirements-xray.txt)"
                 ) from exc
-            path = models_store.fetch(MODEL_FILE, MODEL_URL)
+            path = models_store.bundled(MODEL_FILE, MODEL_SHA256)
+            if path is None:
+                try:
+                    path = models_store.fetch(MODEL_FILE, MODEL_URL, sha256=MODEL_SHA256)
+                except Exception as exc:
+                    raise DentalNotAvailable(f"The dental model could not be downloaded: {exc}") from exc
             _session = ort.InferenceSession(str(path), models_store.session_options(ort), providers=["CPUExecutionProvider"])
     return _session
 

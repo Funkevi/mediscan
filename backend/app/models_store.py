@@ -1,4 +1,4 @@
-"""Where optional imaging models live, and fetching them on first use."""
+"""Where optional imaging models live: bundled in the repository, or fetched on first use."""
 
 from __future__ import annotations
 
@@ -9,8 +9,23 @@ from pathlib import Path
 
 import httpx
 
+# Model files committed with the code (see weights/README.md). Used first, so the
+# server works offline; the download is only a fallback if a file is missing.
+BUNDLED_DIR = Path(__file__).parent / "weights"
 MODEL_DIR = Path(os.getenv("MEDISCAN_MODEL_DIR") or Path.home() / ".mediscan" / "models")
 _lock = threading.Lock()
+_verified: dict[Path, bool] = {}
+
+
+def bundled(filename: str, sha256: str) -> Path | None:
+    """The bundled copy of a model file, if present and unaltered."""
+    path = BUNDLED_DIR / filename
+    if not path.is_file():
+        return None
+    with _lock:
+        if path not in _verified:
+            _verified[path] = _sha256(path) == sha256
+    return path if _verified[path] else None
 
 
 def _sha256(path: Path) -> str:

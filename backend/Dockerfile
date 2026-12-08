@@ -17,8 +17,9 @@ COPY app ./app
 
 RUN useradd --create-home appuser && mkdir -p /srv/models && chown appuser /srv/models
 USER appuser
-# X-ray model weights (~28 MB) download here on first use.
-ENV XRAY_CACHE_DIR=/srv/models
+# The X-ray models are bundled in app/weights/; this folder is only used if a
+# bundled file is missing and the original has to be downloaded.
+ENV XRAY_CACHE_DIR=/srv/models MEDISCAN_MODEL_DIR=/srv/models
 
 EXPOSE 8000
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

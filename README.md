@@ -2,9 +2,10 @@
 
 # 🩺 MediScan
 
-### Read your lab report on your own device, in plain language.
+### Understand your lab reports, scan reports and X-rays in plain language.
 
-Photograph a blood-test report. MediScan reads it **on your device**, finds the values that matter, flags anything outside the usual range and explains each one in plain words.
+MediScan reads a blood-test report **on your own device**, flags anything outside the usual range and explains every value in plain words.
+It also explains radiology reports, screens chest, dental and bone X-rays with open AI models, and includes a medicine guide.
 One Flutter codebase runs on **Android, iOS, Windows, macOS, Linux and the web**.
 
 [![CI](https://github.com/Funkevi/mediscan/actions/workflows/ci.yml/badge.svg)](https://github.com/Funkevi/mediscan/actions/workflows/ci.yml)
@@ -23,19 +24,21 @@ One Flutter codebase runs on **Android, iOS, Windows, macOS, Linux and the web**
 </div>
 
 > [!IMPORTANT]
-> MediScan is an educational project. **It is not a medical device** and it can misread reports. Always check values against the original report and discuss your results with a qualified doctor.
+> MediScan is an educational project. **It is not a medical device** and it does not diagnose. It can misread a report, and its X-ray models can miss problems or flag healthy images. Always check values against the original report and go through your results with a qualified doctor.
 
 ---
 
 ## Contents
 
-- [Why MediScan](#why-mediscan)
+- [What MediScan is for](#what-mediscan-is-for)
 - [Features](#features)
 - [Screenshots](#screenshots)
+- [How to use MediScan](#how-to-use-mediscan)
+- [Getting started](#getting-started)
+- [AI models and their accuracy](#ai-models-and-their-accuracy)
 - [How it works](#how-it-works)
 - [Platform support](#platform-support)
 - [Tech stack](#tech-stack)
-- [Getting started](#getting-started)
 - [Configuration](#configuration)
 - [API reference](#api-reference)
 - [Supported tests](#supported-tests)
@@ -49,18 +52,24 @@ One Flutter codebase runs on **Android, iOS, Windows, macOS, Linux and the web**
 
 ---
 
-## Why MediScan
+## What MediScan is for
 
-Lab reports are dense tables of abbreviations, units and reference ranges. Most people see `Hb 11.2 g/dL (13.0 – 17.0)` and are left to search the web for what it means.
+Medical results are written for doctors. A blood report is a dense table of abbreviations, units and reference ranges; a radiology report is a paragraph of terms like *consolidation*, *effusion* or *osteophytes*. Most people see `Hb 11.2 g/dL (13.0 – 17.0)` and are left searching the web, often between the test and the next appointment.
 
-MediScan turns that table into something you can understand:
+MediScan helps you **understand your own results before you talk to your doctor**, so you can ask better questions:
 
-- **What was measured:** "Haemoglobin: the protein in red blood cells that carries oxygen."
-- **Whether it is normal:** **Low**, below the range printed on *your* report.
-- **What that usually means:** common causes, in one or two plain sentences.
-- **How it is changing:** a chart across all your past reports.
+| You have… | MediScan tells you… |
+|---|---|
+| A **blood-test report** (photo, PDF or text) | each value, whether it is **Low / Normal / High** against the range printed on *your* report, what the test measures and what an unusual value commonly means, and how each value has changed across your past reports |
+| A **radiology report** (X-ray, CT, MRI or ultrasound, any body part) | what each medical term means, sorted into *needs prompt attention*, *discuss with your doctor*, *usually minor* and *reassuring* |
+| A **chest, dental or limb X-ray image** | which findings an open research model sees, with a likelihood for each, as a screening hint |
+| A **medicine name** | what it is for, how to take it, side effects, when to get help, and which lab results it can change |
 
-It does all of this **offline**. Health data is sensitive, so the core pipeline never needs a network connection.
+**Who it is for:** patients and carers who want to make sense of reports, students learning to read lab results, and developers who want a well-tested, local-first reference for medical document parsing and open medical imaging models.
+
+**What it is not:** a diagnosis, a replacement for a doctor, or a medical device. It gives general information, and every screen says so.
+
+**Privacy first:** lab and scan reports are read **entirely on your device**. Nothing is uploaded unless you choose to connect your own server, which is only needed for X-ray images and optional sync.
 
 ---
 
@@ -70,23 +79,25 @@ It does all of this **offline**. Health data is sensitive, so the core pipeline 
 |---|---|
 | 📷 **Scan or import** | Upload a **PDF** or image, take a photo, or paste text. Text PDFs are read directly; scanned PDFs are OCR'd page by page |
 | 🔒 **On-device OCR** | ML Kit on phones, tesseract.js in the browser and Tesseract on desktop, so nothing leaves the device |
-| 🧠 **Smart parser** | Recognises **57 common tests** under more than 200 names and abbreviations (`Hb`, `HGB`, `Haemoglobin`, `WCC`, …). Reads two-column reports, results that wrap onto the next line, and skips the explanatory paragraphs printed in lab PDFs |
+| 🧠 **Smart parser** | Recognises **57 common tests** under more than 200 names and abbreviations (`Hb`, `HGB`, `Haemoglobin`, `WCC`, …). Reads two-column reports and results that wrap onto the next line, and skips the explanatory paragraphs printed in lab PDFs |
 | 📏 **Uses your lab's range** | Reads the reference range printed on the report (`13.0 - 17.0`, `< 200`, `> 40`) and falls back to standard adult ranges |
 | 🔁 **Unit conversion** | mmol/L → mg/dL, g/L → g/dL, µmol/L → mg/dL, nmol/L and pmol/L for vitamins and thyroid hormones, L/L → % haematocrit, cells/cumm and lakh → ×10³/µL, IFCC → NGSP HbA1c |
 | 🇮🇳 **Number formats** | Handles Indian lakh grouping (`1,50,000`) and decimal commas (`13,5`) |
-| 🚦 **Clear flags** | Every value is marked **Low / Normal / High**, colour-coded and accessible in light and dark themes |
+| 🚦 **Clear flags** | Every value is marked **Low / Normal / High**, colour-coded and readable in light and dark themes |
 | 💬 **Plain-language explanations** | An offline explanation for every value, plus a summary of the whole report |
 | ✨ **AI explanation** *(optional)* | A friendly overview written by a small local LLM (Ollama, `qwen2.5:1.5b`), with a rule-based fallback |
 | ✏️ **Corrections** | Fix a misread value or remove a wrong match before saving |
 | 📈 **History and trends** | Every report is saved on the device, with a trend chart for each test that shades the normal range |
+| 📝 **Scan report explainer** | Paste or upload any radiology report. **96 terms** are explained and sorted by urgency. Understands negations such as "no effusion, consolidation or pneumothorax", and does not mistake the history or technique sections for findings. Runs on the device |
+| 🩻 **Chest X-ray screening** *(server)* | [TorchXRayVision](https://github.com/mlmed/torchxrayvision) checks a frontal chest X-ray for **18 findings** (pneumonia, fluid, enlarged heart, collapsed lung, nodules and more) |
+| 🦷 **Dental X-ray check** *(server)* | On a panoramic dental X-ray, [Liodon AI YOLO11-N](https://huggingface.co/liodon-ai/dental-panoramic-detector) marks possible **decay, root-tip infection and impacted teeth** as boxes on the image |
+| 🦴 **Bone fracture check** *(server, experimental)* | [FracAtlas ConvNeXt-Tiny](https://huggingface.co/MHkhan50/fracatlas-convnext-tiny) estimates whether a **hand, leg, hip or shoulder** X-ray shows a fracture, and says *unclear, get it checked* when it is not sure |
+| 🎯 **Right X-ray, right check** *(server)* | A body-part classifier refuses an X-ray sent to the wrong check (for example a hand X-ray sent to the chest check) and names the right one; colour photos are refused too |
+| 📦 **Models included** | All three X-ray models are bundled in the repository (95 MB in total), so the server works **offline** with no download on first use |
+| 💊 **Medicine guide** | 45 common medicines offline (uses, how to take, side effects, when to get help), searchable by brand name. Anything else is looked up in the US FDA's official labels via [openFDA](https://open.fda.gov) |
+| 🔗 **Results ↔ medicines** | Each lab result lists medicines that can change it, for example metformin → vitamin B12 |
 | ☁️ **Optional sync** | Two-way sync with a self-hosted FastAPI + PostgreSQL server |
-| 🩻 **Chest X-ray screening** *(optional, server)* | An open research model ([TorchXRayVision](https://github.com/mlmed/torchxrayvision)) checks a chest X-ray for **18 findings** (pneumonia, fluid, enlarged heart, collapsed lung, nodules, fractures and more) and explains each in plain words. A screening aid, not a diagnosis |
-| 🦷 **Dental X-ray check** *(optional, server)* | On a panoramic dental X-ray (OPG), an open model ([Liodon AI YOLO11-N](https://huggingface.co/liodon-ai/dental-panoramic-detector)) marks possible **decay, root-tip infection and impacted teeth**, drawn as coloured boxes on the image |
-| 🦴 **Bone fracture check** *(optional, server, experimental)* | An open model ([FracAtlas ConvNeXt-Tiny](https://huggingface.co/MHkhan50/fracatlas-convnext-tiny), MIT, trained end to end on [FracAtlas](https://doi.org/10.6084/m9.figshare.22363012)) estimates whether a **hand, leg, hip or shoulder** X-ray shows a fracture. When it is less than 80 % sure either way it answers *unclear, get it checked* instead of guessing. *Tested by MediScan on X-rays from hospitals it never saw: AUC 0.69 on 2,000 children's wrist X-rays (GRAZPEDWRI-DX) and 0.67 on 800 other images (its own test set: 0.92). On 8 Wikimedia Commons X-rays it found the ankle, hip and tibia fractures and cleared the normal hand and knee, but missed a finger avulsion and a displaced wrist fracture, and called a dislocated shoulder a fracture. A negative result never rules a fracture out* |
-| 📝 **Scan report explainer** | Paste or upload any radiology report (X-ray, CT, MRI, ultrasound, any body part). 96 common terms are explained in plain words and sorted into *needs prompt attention*, *discuss with your doctor*, *usually minor* and *reassuring*; negations such as "no fracture" or "no effusion, consolidation or pneumothorax" are recognised, and the history and technique sections are not mistaken for findings. Runs on the device |
-| 💊 **Medicine guide** | 45 common medicines offline (uses, how to take, side effects, when to get help, lab results they change), searchable by brand name. Anything else is looked up in the US FDA's official labels via [openFDA](https://open.fda.gov) |
-| 🔗 **Results ↔ medicines** | Each lab result lists medicines that can change it, e.g. metformin → vitamin B12 |
-| 🪟 **Premium glass design** | Frosted-glass cards, gradient accents and the [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans) font. Light, dark or system theme. A floating dock on phones; a side rail and two-column layouts on desktop and web |
+| 🪟 **Glass design** | Frosted-glass cards, gradient accents and the [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans) font. Light, dark or system theme. A floating dock on phones; a side rail and two-column layouts on desktop and web |
 
 ---
 
@@ -107,11 +118,214 @@ It does all of this **offline**. Health data is sensitive, so the core pipeline 
 
 ---
 
+## How to use MediScan
+
+The app opens on **Home**. The dock at the bottom (or the rail on the left, on desktop) has **Home**, **My reports**, **Trends**, **Medicines** and **Settings**. Under **More tools** on Home you will find **X-ray check** and **Scan report**.
+
+### 1. Read a blood-test report
+
+1. On **Home**, choose how to add the report:
+   - **Upload file**: a PDF, JPG or PNG. Text PDFs are read directly; scanned pages are OCR'd.
+   - **Take photo** (phones and mobile browsers): lay the report flat in good light and keep the whole table in the frame.
+   - **or paste report text**: paste text copied from an email or lab portal, then press **Analyse**.
+2. MediScan reads the report on your device and opens the **Results** screen:
+   - **Health snapshot**: how many values are outside the usual range.
+   - Each test with its value, unit, the range used and a **Low / Normal / High** flag. Tests are grouped (blood count, liver, kidney, thyroid…).
+   - Tap a test for **What does this mean?**, the line read from your report, and **Medicines that can change this result**.
+3. Check the values against your paper report. If something was misread, tap the test and use **Correct value** or **Remove**.
+4. *(Optional, needs a server)* Under **AI explanation**, tap **Explain my report** for an overview of the whole report. It is written by the local AI model if your server runs one, and is rule-based otherwise.
+5. Press **Save**. The report is stored on this device and appears under **My reports**.
+
+> [!TIP]
+> For the best OCR: a flat page, even light, no shadows, and the camera parallel to the paper. If a value is read wrongly, correct it before saving so your trends stay accurate.
+
+### 2. Follow your results over time
+
+1. Save two or more reports.
+2. Open **Trends**: pick a test to see a chart of every value you have saved, with the usual range shaded.
+3. **My reports** lists every saved report; open one to see its results again or delete it.
+
+### 3. Understand a scan report (X-ray, CT, MRI, ultrasound)
+
+1. On **Home**, open **Scan report**.
+2. Paste the radiologist's report into the box, or press **Upload report** for a PDF or photo.
+3. Press **Explain**. Each medical term found is explained in plain words and grouped into:
+   - 🔴 **needs prompt attention** (for example *pneumothorax*, *fracture*)
+   - 🟠 **discuss with your doctor** (for example *nodule*, *effusion*)
+   - 🟡 **usually minor** (for example *degenerative changes*)
+   - 🟢 **reassuring** (for example *no acute abnormality*)
+
+   Phrases such as "no fracture" or "no effusion, consolidation or pneumothorax" are recognised as **absent** findings.
+
+### 4. Check an X-ray image *(needs a MediScan server)*
+
+1. Connect a server first (see [Getting started](#getting-started), steps 3 and 4).
+2. On **Home**, open **X-ray check** and choose the type:
+   - **Chest**: a frontal (PA or AP) chest X-ray.
+   - **Teeth**: a panoramic dental X-ray (the wide, full-mouth view).
+   - **Bones**: a hand, wrist, arm, leg, ankle, hip or shoulder X-ray.
+   - **Other** (brain, spine, abdomen…): MediScan does not analyse these images; it points you to the scan report explainer for the written report.
+3. Press **Choose image** (or **Take photo**), then **Check X-ray**.
+4. Read the results:
+   - Each finding has a level: **likely**, **possible** or **unlikely**. For the bone check, **possible** means *unclear, get it checked*.
+   - Dental findings are drawn as coloured boxes on the image.
+   - **What to do next** explains the sensible next step. **Other findings the model checked** lists what was looked for and not seen.
+5. If you chose the wrong type, MediScan says so and names the right check, for example *"This looks like a chest X-ray, not an arm, leg, hip or shoulder X-ray. Choose Chest instead."*
+
+> [!WARNING]
+> X-ray results are screening hints from public research models, not a diagnosis. A clear result does **not** rule a problem out. Have every X-ray read by a radiologist or dentist, and see a doctor if you have symptoms, whatever the result.
+
+### 5. Look up a medicine
+
+1. Open **Medicines** and search by name or brand, for example `Dolo` or `metformin`.
+2. For the 45 medicines in the offline guide you see what it is for, how to take it, common side effects, when to get help, and the lab results it can change.
+3. For anything else, or for full details, press **Load official label** to fetch the US FDA label from openFDA. Only the medicine's name is sent.
+
+### 6. Settings
+
+- **Appearance**: System, Light or Dark.
+- **Server (optional)**: enter the **Server URL** and press **Save and test**. Then turn on **Sync saved reports** to keep a copy of your reports on your own server, or press **Sync now**.
+- **About** shows the reading engine used on this device and how many tests MediScan recognises.
+
+---
+
+## Getting started
+
+### Prerequisites
+
+| Tool | Needed for | Version |
+|---|---|---|
+| [Flutter](https://docs.flutter.dev/get-started/install) | the app | 3.44+ |
+| [Docker](https://docs.docker.com/get-docker/) | the server *(optional)* | 24+ |
+| Python | the server without Docker *(optional)* | 3.12+ |
+| [Tesseract](https://github.com/tesseract-ocr/tesseract) | offline OCR on desktop *(optional)* | 5.x |
+
+Platform toolchains: Android Studio for Android; Xcode for iOS and macOS; Visual Studio 2022 with *Desktop development with C++* for Windows; `clang cmake ninja-build libgtk-3-dev` for Linux. Run `flutter doctor` to check your setup.
+
+### 1. Clone
+
+```bash
+git clone https://github.com/Funkevi/mediscan.git
+cd mediscan
+```
+
+The clone is about 100 MB because the X-ray models are included (see [AI models](#ai-models-and-their-accuracy)).
+
+### 2. Run the app
+
+```bash
+cd app
+flutter pub get
+
+flutter run -d chrome     # Web
+flutter run -d windows    # Windows
+flutter run -d macos      # macOS
+flutter run -d linux      # Linux
+flutter run               # connected Android or iOS device / emulator
+```
+
+That is all you need for lab reports, scan reports, trends and the medicine guide.
+
+> [!TIP]
+> On **Windows**, turn on *Developer Mode* first (`start ms-settings:developers`). Flutter needs it to create symlinks for plugins.
+
+**Release builds**
+
+```bash
+flutter build apk --release          # Android  → build/app/outputs/flutter-apk/
+flutter build ios --release          # iOS      (needs signing in Xcode)
+flutter build web --release          # Web      → build/web/
+flutter build windows --release      # Windows  → build/windows/x64/runner/Release/
+flutter build macos --release        # macOS    → build/macos/Build/Products/Release/
+flutter build linux --release        # Linux    → build/linux/x64/release/bundle/
+```
+
+Every push to `main` also builds all six platforms in GitHub Actions. Download them from the **Artifacts** section of a [CI run](https://github.com/Funkevi/mediscan/actions).
+
+**Offline OCR on desktop:** install Tesseract and MediScan finds it automatically:
+
+```bash
+winget install UB-Mannheim.TesseractOCR   # Windows
+brew install tesseract                    # macOS
+sudo apt install tesseract-ocr            # Debian / Ubuntu
+```
+
+### 3. Run the server *(optional)*
+
+The server adds **X-ray checks**, sync across devices, AI summaries and fallback OCR.
+
+**With Docker (recommended)**
+
+```bash
+cp .env.example .env                              # then set POSTGRES_PASSWORD
+WITH_XRAY=true docker compose up -d --build       # leave out WITH_XRAY=true if you do not need X-ray checks
+```
+
+- API: <http://localhost:8000>
+- Interactive docs (Swagger): <http://localhost:8000/docs>
+
+`WITH_XRAY=true` installs CPU PyTorch, TorchXRayVision and ONNX Runtime (about 750 MB). The model files themselves are already in the repository, so nothing is downloaded when the first X-ray arrives. Each check takes about a second on a laptop CPU, after a one-off warm-up of 10–15 seconds.
+
+**Without Docker**
+
+```bash
+cd backend
+python -m venv .venv
+source .venv/bin/activate              # Windows: .venv\Scripts\activate
+pip install -r requirements-dev.txt
+pip install -r requirements-xray.txt   # optional: X-ray checks
+uvicorn app.main:app --reload          # uses SQLite (./mediscan.db) by default
+```
+
+**Add the AI summary (local LLM)**
+
+```bash
+docker compose --profile llm up -d
+docker compose exec ollama ollama pull qwen2.5:1.5b
+# in .env:  OLLAMA_URL=http://ollama:11434
+docker compose up -d api
+```
+
+### 4. Connect the app to the server
+
+In the app, open **Settings**:
+
+1. Enter the **Server URL**, for example `http://localhost:8000`, or `http://192.168.1.20:8000` from a phone on the same Wi-Fi.
+2. Press **Save and test**. It should say *Connected*.
+3. *(Optional)* Turn on **Sync saved reports**. Existing reports are uploaded straight away.
+
+**X-ray check** now works. Check `GET /health` to see which models are available:
+
+```json
+{ "status": "ok", "llm": false, "xray": true, "dental": true, "bone": true }
+```
+
+---
+
+## AI models and their accuracy
+
+All three models are open, run on the CPU and are **included in this repository** in [`backend/app/weights/`](backend/app/weights/README.md). The server checks each file against a pinned SHA-256 before loading it. If a file is missing or altered, it downloads the original from its publisher instead.
+
+| Check | Model | File size | Published accuracy | Tested by MediScan on outside images |
+|---|---|---|---|---|
+| **Chest** | [TorchXRayVision](https://github.com/mlmed/torchxrayvision) DenseNet-121 `densenet121-res224-all`, trained on 8 public chest X-ray datasets | 28 MB | see the [paper](https://arxiv.org/abs/2111.00595) | Found the fluid on a public pleural-effusion X-ray; missed an obvious lobar pneumonia |
+| **Teeth** | [Liodon AI YOLO11-N](https://huggingface.co/liodon-ai/dental-panoramic-detector), trained on DENTEX and OralXrays-9 | 11 MB | precision and recall about 0.6 | Marked impacted teeth and decay on 3 public panoramic X-rays |
+| **Bones** | [FracAtlas ConvNeXt-Tiny](https://huggingface.co/MHkhan50/fracatlas-convnext-tiny), fine-tuned on [FracAtlas](https://doi.org/10.6084/m9.figshare.22363012) | 56 MB *(FP16)* | AUC 0.92 on FracAtlas's own test set | AUC **0.69** on 2,000 children's wrist X-rays (GRAZPEDWRI-DX) and **0.67** on 800 other images |
+| **Body part** | MediScan's own 4-class head (chest / teeth / limb bones / other) on the chest model's features | 25 KB | — | 93 % in 5-fold cross-validation; 20 of 23 outside X-rays |
+
+**The bone model in practice.** On 8 Wikimedia Commons X-rays it found the ankle, hip and tibia fractures and cleared a normal hand and knee. It missed a small finger fracture and a displaced wrist fracture, and called a dislocated shoulder a fracture. It is right more often than not, but it misses a real share of fractures (especially wrist and small ones), so **a negative result never rules a fracture out**. When it is less than 80 % sure either way it answers *unclear, get it checked*.
+
+**Compression.** The original bone model is 111 MB, above GitHub's 100 MB file limit. It is stored in half precision (FP16), which halves the size with no meaningful change: on 800 outside X-rays it gave the same decision as the original on 99.9 % of images, and the largest score change was 0.004. 8-bit quantisation (28 MB) was tested and rejected because it changed 2–3 % of decisions. Details: [`backend/app/weights/README.md`](backend/app/weights/README.md).
+
+**Two fracture models MediScan trained itself were not shipped.** Small classifiers on the chest model's features scored AUC 0.79 on FracAtlas but only 0.53–0.62 on other hospitals' X-rays. The scripts and results are kept in [`backend/training/`](backend/training/README.md) for transparency.
+
+---
+
 ## How it works
 
 ```mermaid
 flowchart LR
-    A[📷 Photo / image / pasted text] --> B{On-device OCR}
+    A[📷 Photo / PDF / pasted text] --> B{On-device OCR}
     B -->|Android / iOS| B1[ML Kit<br/>TFLite model]
     B -->|Web| B2[tesseract.js<br/>WebAssembly]
     B -->|Desktop| B3[Tesseract CLI]
@@ -124,9 +338,11 @@ flowchart LR
     G --> H[📈 Trends]
     G -.->|optional sync| S[(FastAPI + PostgreSQL)]
     E -.->|optional| L[🤖 LLM summary<br/>Ollama]
+    X[🩻 X-ray image] -.-> V[Server /xray]
+    V --> V1[Colour-photo check] --> V2[Body-part check] --> V3[Chest / dental / bone model]
 ```
 
-**Solid lines** run entirely on the device. **Dotted lines** are optional and need the backend.
+**Solid lines** run on the device. **Dotted lines** need the server.
 
 ### The parser, step by step
 
@@ -136,14 +352,21 @@ Take one line of OCR output:
 Platelet Count              1,50,000 /cumm      150000 - 410000
 ```
 
-1. **Find the test.** It matches the longest known alias (`platelet count` → *Platelets*). Matching the longest alias first stops `Hb` from matching inside `HbA1c`, and `cholesterol` from matching inside `HDL cholesterol`.
-2. **Read the value.** It takes the first number after the name. Lakh grouping `1,50,000` becomes `150000`, and text in brackets such as `(25-OH)` is ignored.
+1. **Find the test.** It matches the longest known alias (`platelet count` → *Platelets*). Longest-first stops `Hb` matching inside `HbA1c`, and `cholesterol` inside `HDL cholesterol`. Look-alikes such as *non-HDL cholesterol* or *urine creatinine* are blocked on purpose.
+2. **Read the value.** It takes the first number after the name. Lakh grouping `1,50,000` becomes `150000`, and text in brackets such as `(25-OH)` is ignored. A line can hold two tests; each reads only its own part of the line.
 3. **Read the printed range.** It looks for `150000 - 410000`, `< 200` or `> 40` after the value.
-4. **Convert units.** `cells/cumm` becomes ×10³/µL: the value becomes `150` and the range becomes `150 – 410`.
-5. **Sanity-check the range.** A printed range is kept only if it is well-formed and close in scale to the value. Otherwise the default adult range is used.
+4. **Convert units.** `cells/cumm` becomes ×10³/µL: the value becomes `150` and the range `150 – 410`.
+5. **Sanity-check the range.** A printed range is kept only if it is well-formed and close in scale to the value; tiered ranges such as *Deficiency < 20 / Sufficiency 30 – 100* fall back to the default range.
 6. **Flag it.** `150` is within `150 – 410`, so it is **Normal**.
 
-Lines containing `ratio` (for example `LDL/HDL Ratio`) are skipped so they are never mistaken for the cholesterol values. On phones, ML Kit returns text in column blocks, so MediScan first **rebuilds the table rows** by grouping text lines with similar vertical positions.
+Long sentences (the explanations printed in many lab PDFs) are skipped, and a test name on one line followed by its value on the next is joined. On phones, ML Kit returns text in column blocks, so MediScan first **rebuilds the table rows** by grouping text lines with similar vertical positions.
+
+### The X-ray pipeline
+
+1. **Open the image.** 16-bit PNG X-rays are scaled to 8 bits using their 0.5–99.5 percentiles, so they are not clipped to white.
+2. **Refuse colour photos.** Real X-rays are greyscale or evenly tinted; a colour photo of a screen or a person is refused.
+3. **Check the body part.** A small classifier on the chest model's image features decides between chest, teeth, limb bones and other, and refuses an X-ray sent to the wrong check, naming the right one.
+4. **Run the model** for the chosen check and turn its scores into *likely / possible / unlikely* with a plain-language explanation.
 
 ---
 
@@ -165,125 +388,19 @@ Any platform without a local engine falls back to the server's `/ocr` endpoint, 
 
 ## Tech stack
 
-**App:** Flutter 3.44 · Dart 3.12 · Material 3 · `google_mlkit_text_recognition` · `image_picker` · `fl_chart` · `shared_preferences` · `http` · tesseract.js through `dart:js_interop`
+**App:** Flutter 3.44 · Dart 3.12 · Material 3 · `google_mlkit_text_recognition` · `image_picker` · `pdfrx` · `fl_chart` · `shared_preferences` · `http` · tesseract.js through `dart:js_interop`
 
-**Backend:** Python 3.12 · FastAPI · SQLAlchemy 2 · Pydantic 2 · PostgreSQL 16 · Tesseract (`pytesseract`, Pillow) · Ollama (optional LLM) · Uvicorn
+**Server:** Python 3.12 · FastAPI · SQLAlchemy 2 · Pydantic 2 · PostgreSQL 16 · Tesseract (`pytesseract`, Pillow) · Ollama (optional LLM) · Uvicorn
+
+**X-ray models:** PyTorch (CPU) · TorchXRayVision · ONNX Runtime · NumPy
 
 **Infrastructure:** Docker and Docker Compose · GitHub Actions (tests plus release builds for all 6 platforms)
 
 ---
 
-## Getting started
-
-### Prerequisites
-
-| Tool | Needed for | Version |
-|---|---|---|
-| [Flutter](https://docs.flutter.dev/get-started/install) | the app | 3.44+ |
-| [Docker](https://docs.docker.com/get-docker/) | the backend *(optional)* | 24+ |
-| Python | the backend without Docker *(optional)* | 3.12+ |
-| [Tesseract](https://github.com/tesseract-ocr/tesseract) | offline OCR on desktop *(optional)* | 5.x |
-
-Platform toolchains: Android Studio for Android; Xcode for iOS and macOS; Visual Studio 2022 with *Desktop development with C++* for Windows; `clang cmake ninja-build libgtk-3-dev` for Linux. Run `flutter doctor` to check your setup.
-
-### 1. Clone
-
-```bash
-git clone https://github.com/Funkevi/mediscan.git
-cd mediscan
-```
-
-### 2. Run the app
-
-```bash
-cd app
-flutter pub get
-
-flutter run -d chrome     # Web
-flutter run -d windows    # Windows
-flutter run -d macos      # macOS
-flutter run -d linux      # Linux
-flutter run               # connected Android or iOS device / emulator
-```
-
-> [!TIP]
-> On **Windows**, turn on *Developer Mode* first (`start ms-settings:developers`). Flutter needs it to create symlinks for plugins.
-
-**Release builds**
-
-```bash
-flutter build apk --release          # Android  → build/app/outputs/flutter-apk/
-flutter build ios --release          # iOS      (needs signing in Xcode)
-flutter build web --release          # Web      → build/web/
-flutter build windows --release      # Windows  → build/windows/x64/runner/Release/
-flutter build macos --release        # macOS    → build/macos/Build/Products/Release/
-flutter build linux --release        # Linux    → build/linux/x64/release/bundle/
-```
-
-Every push to `main` also builds all six platforms in GitHub Actions. Download the results from the **Artifacts** section of a [CI run](https://github.com/Funkevi/mediscan/actions).
-
-**Offline OCR on desktop:** install Tesseract and MediScan finds it automatically:
-
-```bash
-winget install UB-Mannheim.TesseractOCR   # Windows
-brew install tesseract                    # macOS
-sudo apt install tesseract-ocr            # Debian / Ubuntu
-```
-
-### 3. Run the backend *(optional)*
-
-The backend adds cloud history, server-side trends, AI summaries and fallback OCR. The app is fully usable without it.
-
-**With Docker (recommended)**
-
-```bash
-cp .env.example .env              # then set POSTGRES_PASSWORD
-docker compose up -d --build
-```
-
-- API: <http://localhost:8000>
-- Interactive docs (Swagger): <http://localhost:8000/docs>
-
-**Add the AI summary (local LLM)**
-
-```bash
-docker compose --profile llm up -d
-docker compose exec ollama ollama pull qwen2.5:1.5b
-# in .env:  OLLAMA_URL=http://ollama:11434
-docker compose up -d api
-```
-
-**Add X-ray screening (chest, teeth, bones)**
-
-```bash
-WITH_XRAY=true docker compose up -d --build api   # installs CPU PyTorch, TorchXRayVision and ONNX Runtime (~750 MB)
-```
-
-The chest model weights (~28 MB) download on the first X-ray, and the dental model (~10 MB) on the first dental X-ray; all are kept in the `models` volume. The bone fracture model (~111 MB) downloads on the first bone X-ray, pinned to one version and checked against its SHA-256. Without Docker: `pip install -r requirements-xray.txt`. 16-bit PNG X-rays are supported (they are scaled, not clipped). The X-ray checks take about a second per image on a laptop CPU.
-
-**Without Docker**
-
-```bash
-cd backend
-python -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\activate
-pip install -r requirements-dev.txt
-uvicorn app.main:app --reload      # uses SQLite (./mediscan.db) by default
-```
-
-### 4. Connect the app to the server
-
-In the app, open **Settings**:
-
-1. Enter the server URL, for example `http://localhost:8000`, or `http://192.168.1.20:8000` from a phone on the same Wi-Fi.
-2. Tap **Save and test**. It should say *Connected*.
-3. Turn on **Sync saved reports to the server**. Existing reports are uploaded straight away.
-
----
-
 ## Configuration
 
-Backend environment variables (set them in `.env` when using Docker Compose):
+Server environment variables (set them in `.env` when using Docker Compose):
 
 | Variable | Default | Description |
 |---|---|---|
@@ -293,13 +410,13 @@ Backend environment variables (set them in `.env` when using Docker Compose):
 | `OLLAMA_MODEL` | `qwen2.5:1.5b` | Any Ollama chat model |
 | `LLM_TIMEOUT` | `60` | Seconds to wait for the LLM before falling back to rules |
 | `CORS_ORIGINS` | `*` | Comma-separated allowed origins for the web app |
-| `WITH_XRAY` | `false` | Docker build arg: install the optional chest X-ray model |
-| `XRAY_MODEL` | `densenet121-res224-all` | TorchXRayVision weights to use |
-| `XRAY_CACHE_DIR` | `~/.torchxrayvision` | Where chest model weights are stored (`/srv/models` in Docker) |
-| `MEDISCAN_MODEL_DIR` | `~/.mediscan/models` | Where the dental model is downloaded |
+| `WITH_XRAY` | `false` | Docker build arg: install the X-ray model runtimes |
+| `XRAY_MODEL` | `densenet121-res224-all` | TorchXRayVision weights to use. The default is bundled; others are downloaded |
+| `XRAY_CACHE_DIR` | `~/.torchxrayvision` | Where non-bundled chest weights are downloaded (`/srv/models` in Docker) |
+| `MEDISCAN_MODEL_DIR` | `~/.mediscan/models` | Where a dental or bone model is downloaded if its bundled copy is missing |
 | `XRAY_TORCH_THREADS` | *(PyTorch default)* | CPU threads for the X-ray models |
 
-To support more tests or change the explanations, edit [`app/assets/reference_ranges.json`](app/assets/reference_ranges.json). Each entry holds a test's key, name, unit, `low`/`high`, aliases and the plain-language text.
+To support more tests or change the explanations, edit [`app/assets/reference_ranges.json`](app/assets/reference_ranges.json). Each entry holds a test's key, name, unit, `low`/`high`, aliases and the plain-language text. Radiology terms live in [`app/assets/radiology_terms.json`](app/assets/radiology_terms.json) and medicines in [`app/assets/medicines.json`](app/assets/medicines.json).
 
 ---
 
@@ -309,7 +426,7 @@ Every endpoint except `/health` needs an `X-Device-Id` header (8–64 alphanumer
 
 | Method | Endpoint | Description |
 |---|---|---|
-| `GET` | `/health` | Service status, and whether an LLM and the X-ray model are available |
+| `GET` | `/health` | Service status, and which of the LLM and the chest, dental and bone models are available |
 | `PUT` | `/reports/{id}` | Create or replace a report (idempotent upsert) |
 | `GET` | `/reports` | List this device's reports, newest first (`limit`, `offset`) |
 | `GET` | `/reports/{id}` | Get one report |
@@ -317,7 +434,30 @@ Every endpoint except `/health` needs an `X-Device-Id` header (8–64 alphanumer
 | `GET` | `/trends/{key}` | Time series for one test, plus a trend `direction` (`up` / `down` / `flat`) |
 | `POST` | `/summarize` | Plain-language summary of a list of results (`source`: `llm` or `rules`) |
 | `POST` | `/ocr` | Multipart image upload → extracted text (max 10 MB) |
-| `POST` | `/xray` | Multipart X-ray image plus a `body_part` field (`chest`, `dental` or `bone`) → findings with a score and `level` (`likely` / `possible` / `unlikely`), and for dental X-rays the marked `boxes`. `422` if the image does not look like that kind of X-ray (a colour photo, or a different body part: the message names the check to use instead), `503` if the model is not installed |
+| `POST` | `/xray` | Multipart X-ray image plus a `body_part` field (`chest`, `dental` or `bone`) → findings with a score and `level` (`likely` / `possible` / `unlikely`), and for dental X-rays the marked `boxes`. `422` if the image is a colour photo or a different body part (the message names the check to use instead), `503` if the X-ray runtimes are not installed |
+
+<details>
+<summary><b>Example: check a bone X-ray</b></summary>
+
+```bash
+curl -X POST http://localhost:8000/xray \
+  -H "X-Device-Id: demo0device0123" \
+  -F "body_part=bone" -F "file=@ankle.jpg"
+```
+
+```json
+{
+  "body_part": "bone",
+  "model": "FracAtlas ConvNeXt-Tiny (MHkhan50, MIT)",
+  "findings": [
+    { "key": "fracture", "name": "Fracture (broken bone)", "probability": 0.99, "level": "likely",
+      "about": "A break or crack in a bone. Signs on an X-ray include a dark line through the bone, …" }
+  ],
+  "boxes": [],
+  "disclaimer": "An experimental open model trained on the public FracAtlas dataset … see a doctor whatever the result."
+}
+```
+</details>
 
 <details>
 <summary><b>Example: get a summary</b></summary>
@@ -382,37 +522,47 @@ Default ranges are general adult values. A range printed on the report takes pri
 
 ```text
 mediscan/
-├── app/                                  # Flutter app (Android, iOS, web, Windows, macOS, Linux)
-│   ├── assets/reference_ranges.json      # tests, aliases, ranges and explanations
+├── app/                                   # Flutter app (Android, iOS, web, Windows, macOS, Linux)
+│   ├── assets/
+│   │   ├── reference_ranges.json          # 57 tests: aliases, ranges, units, explanations
+│   │   ├── radiology_terms.json           # 96 radiology terms with urgency and explanations
+│   │   ├── medicines.json                 # 45 medicines for the offline guide
+│   │   └── fonts/                         # Plus Jakarta Sans (OFL)
 │   ├── lib/
-│   │   ├── main.dart                     # app entry and theming
-│   │   ├── models/models.dart            # Report, LabResult, Analyte
+│   │   ├── main.dart                      # app entry and theming
+│   │   ├── models/models.dart             # Report, LabResult, Analyte, test groups
 │   │   ├── services/
-│   │   │   ├── report_parser.dart        # OCR text → structured results (pure Dart)
-│   │   │   ├── explainer.dart            # offline plain-language explanations
-│   │   │   ├── ocr/
-│   │   │   │   ├── ocr_service.dart      # picks an engine, falls back to the server
-│   │   │   │   ├── ocr_local_io.dart     # ML Kit (mobile) / Tesseract CLI (desktop)
-│   │   │   │   └── ocr_local_web.dart    # tesseract.js via dart:js_interop
-│   │   │   ├── api_client.dart           # backend client
-│   │   │   ├── app_state.dart            # settings, local history, sync
-│   │   │   └── reference_db.dart         # loads the reference table
-│   │   ├── screens/                      # scan, results, history, trends, settings
-│   │   └── widgets/app_scope.dart        # state scope, status chips, layout helpers
-│   └── test/                             # parser and widget tests
-├── backend/                              # FastAPI service
+│   │   │   ├── report_parser.dart         # OCR text → structured results (pure Dart)
+│   │   │   ├── explainer.dart             # offline plain-language explanations
+│   │   │   ├── radiology_explainer.dart   # scan report terms, negation, urgency
+│   │   │   ├── medicine_service.dart      # offline guide + openFDA labels
+│   │   │   ├── document_reader.dart       # PDF text extraction and page rendering
+│   │   │   ├── ocr/                       # ML Kit / Tesseract / tesseract.js, server fallback
+│   │   │   ├── api_client.dart            # server client (sync, summary, OCR, X-ray)
+│   │   │   ├── app_state.dart             # settings, local history, sync
+│   │   │   └── reference_db.dart          # loads the reference table
+│   │   ├── screens/                       # home, scan, results, history, trends,
+│   │   │                                  # x-ray, scan report, medicines, settings
+│   │   └── widgets/app_scope.dart         # state scope, glass cards, layout helpers
+│   └── test/                              # parser, explainer, medicine and widget tests
+├── backend/                               # FastAPI server
 │   ├── app/
-│   │   ├── main.py                       # routes
-│   │   ├── models.py                     # SQLAlchemy models (reports, results)
-│   │   ├── schemas.py                    # Pydantic request/response models
-│   │   ├── summarizer.py                 # Ollama LLM with rule-based fallback
-│   │   ├── ocr.py                        # Tesseract OCR
-│   │   └── db.py                         # engine and session
-│   ├── tests/test_api.py
+│   │   ├── main.py                        # routes
+│   │   ├── xray.py                        # chest model, colour and body-part checks
+│   │   ├── dental.py                      # dental panoramic model
+│   │   ├── bone.py                        # bone fracture model
+│   │   ├── models_store.py                # bundled-first model loading, verified downloads
+│   │   ├── weights/                       # the three bundled X-ray models (95 MB) + licences
+│   │   ├── data/bodypart_head.npz         # MediScan's body-part classifier (25 KB)
+│   │   ├── models.py · schemas.py · db.py # database models, API schemas, session
+│   │   ├── summarizer.py                  # Ollama LLM with rule-based fallback
+│   │   └── ocr.py                         # Tesseract OCR
+│   ├── training/                          # how the body-part and fracture models were built and tested
+│   ├── tests/                             # API and X-ray tests
 │   └── Dockerfile
 ├── docs/screenshots/
-├── docker-compose.yml                    # PostgreSQL + API (+ optional Ollama)
-└── .github/workflows/ci.yml              # tests and multi-platform builds
+├── docker-compose.yml                     # PostgreSQL + API (+ optional Ollama)
+└── .github/workflows/ci.yml               # tests and multi-platform builds
 ```
 
 **Design choices**
@@ -420,19 +570,23 @@ mediscan/
 - **Local-first.** Reports are written to the device before any network call. Sync is optional, best-effort and two-way.
 - **The parser is pure Dart.** It has no I/O and no platform code, so it runs the same everywhere and is easy to unit-test.
 - **OCR engines are swapped at compile time** with conditional imports (`dart.library.js_interop`), so the web build never pulls in native plugins.
+- **Models are verified.** Every model file, bundled or downloaded, must match a pinned SHA-256 before it is loaded.
 - **The LLM is optional and never in the critical path.** If it is missing, slow or failing, the app falls back to deterministic text.
+- **Honest numbers.** Every model is tested on images from hospitals it was not trained on, and the results are published here, good or bad.
 
 ---
 
 ## Testing and CI
 
 ```bash
-# App: parser, unit conversion, explainer, JSON round-trip and a full widget flow
+# App: parser, unit conversion, explainers, medicine guide and a full widget flow (26 tests)
 cd app && flutter analyze && flutter test
 
-# Backend: CRUD, per-device isolation, upserts, trends, summaries and OCR
+# Server: CRUD, per-device isolation, trends, summaries, OCR and X-ray checks (23 tests)
 cd backend && pytest -q
 ```
+
+The parser and explainer tests include real report text from public sources, so regressions on real-world layouts are caught. The X-ray tests check, among other things, that the bundled model files match their pinned hashes.
 
 On every push and pull request, [GitHub Actions](.github/workflows/ci.yml) runs:
 
@@ -441,7 +595,7 @@ On every push and pull request, [GitHub Actions](.github/workflows/ci.yml) runs:
 | `backend` | `pytest` with Tesseract installed |
 | `app-test` | `flutter analyze` and `flutter test` |
 | `build` | Release builds for **APK · iOS · Web · Windows · macOS · Linux**, uploaded as artifacts |
-| `docker` | Builds the backend image |
+| `docker` | Builds the server image |
 
 ---
 
@@ -449,35 +603,40 @@ On every push and pull request, [GitHub Actions](.github/workflows/ci.yml) runs:
 
 - **No account and no tracking.** The app makes no network calls unless you set a server URL, with one exception: when you ask for a medicine's official label, only the medicine's name is sent to openFDA.
 - **OCR runs on the device** on every platform that has a local engine.
+- **X-ray images go only to your own server**, and are analysed in memory, not stored.
 - **You choose to sync.** Turning sync on is an explicit opt-in, and the server can be self-hosted on your own machine.
 - **Data is kept per device:** the server only returns the reports of the device that sent them.
-- **The backend container runs as a non-root user**, and uploads are size-limited.
+- **The server container runs as a non-root user**, uploads are size-limited, and model files are checked against pinned hashes.
 
 > [!WARNING]
-> The `X-Device-Id` header is an identifier, **not authentication**. Before you host the backend publicly with real patient data, add proper auth (for example OAuth 2 / OIDC), HTTPS, encryption at rest and an audit log, and check your local health-data rules (HIPAA, GDPR, India's DPDP Act).
+> The `X-Device-Id` header is an identifier, **not authentication**. Before you host the server publicly with real patient data, add proper auth (for example OAuth 2 / OIDC), HTTPS, encryption at rest and an audit log, and check your local health-data rules (HIPAA, GDPR, India's DPDP Act).
 
 ---
 
 ## Limitations
 
-- The parser is rule-based and tuned for common English-language report layouts. Handwritten, rotated or very unusual layouts may need manual corrections, which the app supports.
-- The default ranges are general adult values. They are not adjusted for age, sex, pregnancy or the lab's method.
-- OCR accuracy depends on photo quality. A flat, well-lit and in-focus photo works best.
-- The rule-based explanations are short, general information, not medical advice.
-- **X-ray screening is not a diagnosis.** The models were trained on public research datasets and can miss findings or flag ones that are not there. The chest model only understands frontal chest X-rays; the dental model only panoramic dental X-rays and is right about 6 times in 10; the bone model is experimental: on X-rays from other hospitals it misses roughly a third to a half of fractures (wrist and small fractures especially) and can call other injuries, such as a dislocation, a fracture. Other body parts, CT and MRI images are not analysed: use the scan report explainer for their written reports. Before any check runs, a small body-part classifier (chest, teeth, limb bones or other; about 93 % accurate in cross-validation, 20 of 23 on outside test images) refuses X-rays of the wrong kind and suggests the right check. It can still be fooled: a spine X-ray, for example, may pass as a bone X-ray. In testing on public images the chest model also missed an obvious lobar pneumonia, so a clear result never rules disease out. A radiologist or dentist must read every X-ray.
-- The scan report explainer matches known terms in the text. It does not understand every sentence, so always read the radiologist's conclusion and ask your doctor.
-- The medicine guide is general information summarised from public prescribing information. Doses and safety depend on the person: ask a doctor or pharmacist. The official labels are written for US healthcare professionals.
+- **Lab reports.** The parser is rule-based and tuned for common English-language layouts. Handwritten, rotated or very unusual layouts may need manual corrections, which the app supports. Default ranges are general adult values, not adjusted for age, sex, pregnancy or the lab's method. OCR accuracy depends on photo quality.
+- **Explanations** are short, general information, not medical advice. The scan report explainer matches known terms; it does not understand every sentence, so always read the radiologist's conclusion.
+- **X-ray checks are not a diagnosis.**
+  - The **chest** model only understands frontal chest X-rays, and in testing it missed an obvious lobar pneumonia.
+  - The **dental** model only understands panoramic X-rays and is right about 6 times in 10.
+  - The **bone** model is experimental: on other hospitals' X-rays it misses roughly a third to a half of fractures, especially wrist and small ones, and it can call a dislocation a fracture.
+  - The **body-part check** can be fooled: a spine X-ray may pass as a bone X-ray.
+  - Other body parts, CT and MRI images are not analysed; use the scan report explainer for their written reports. A radiologist or dentist must read every X-ray.
+- **Medicine guide.** General information from public prescribing information. Doses and safety depend on the person: ask a doctor or pharmacist. The official labels are written for US healthcare professionals.
 
 ---
 
 ## Roadmap
 
 - [x] PDF import with direct text extraction
-- [x] Chest X-ray screening and a medicine guide
-- [x] Explain radiology reports (X-ray, CT, MRI, ultrasound) in plain language
-- [x] Dental panoramic and bone fracture X-ray checks
-- [ ] Age- and sex-specific reference ranges
 - [x] Full blood count with differential, liver, kidney, thyroid and iron panels
+- [x] Explain radiology reports (X-ray, CT, MRI, ultrasound) in plain language
+- [x] Chest, dental panoramic and bone fracture X-ray checks, with a body-part check
+- [x] Medicine guide linked to lab results
+- [x] X-ray models bundled for offline use
+- [ ] A fracture model that holds up across hospitals (trained end to end on several datasets)
+- [ ] Age- and sex-specific reference ranges
 - [ ] Urine analysis
 - [ ] More report languages (Hindi and other Indian languages)
 - [ ] An on-device LLM for the AI explanation (for example Gemma via MediaPipe / LiteRT)
@@ -493,11 +652,12 @@ Contributions are welcome.
 1. Fork the repo and create a branch: `git checkout -b feature/my-change`
 2. Make your change, with tests:
    - New test or alias → `app/assets/reference_ranges.json` plus a case in `app/test/report_parser_test.dart`
-   - Backend change → `backend/tests/test_api.py`
+   - New radiology term → `app/assets/radiology_terms.json` plus a case in `app/test/radiology_explainer_test.dart`
+   - Server change → `backend/tests/`
 3. Check that `flutter analyze`, `flutter test` and `pytest` all pass.
 4. Open a pull request that describes the change.
 
-Bug reports with a **redacted** example of the OCR text that was parsed wrongly are especially helpful. Please never upload real patient data.
+Bug reports with a **redacted** example of the text that was parsed wrongly are especially helpful. Please never upload real patient data.
 
 ---
 
@@ -505,15 +665,15 @@ Bug reports with a **redacted** example of the OCR text that was parsed wrongly 
 
 The MediScan code is released under the [MIT License](LICENSE).
 
-Third-party models, data and fonts keep their own licences:
+The bundled models, data and fonts keep their own licences, which the MIT licence does not override (details in [`backend/app/weights/README.md`](backend/app/weights/README.md)):
 
-- **Dental model:** the Liodon AI weights are CC BY-NC 4.0 (non-commercial use only) and derive from Ultralytics YOLO11 (AGPL-3.0). They are not included in this repository; the server downloads them on first use. Check that your use is allowed before deploying.
-- **Bone fracture model:** [MHkhan50/fracatlas-convnext-tiny](https://huggingface.co/MHkhan50/fracatlas-convnext-tiny) by Muzammal Hussain, MIT licence, trained on [FracAtlas](https://doi.org/10.6084/m9.figshare.22363012) (Abedeen et al., 2023, CC BY 4.0). Downloaded on first use, not included in this repository.
-- **Chest model:** [TorchXRayVision](https://github.com/mlmed/torchxrayvision) (Apache-2.0).
+- **Chest model:** [TorchXRayVision](https://github.com/mlmed/torchxrayvision), Apache-2.0.
+- **Dental model:** [Liodon AI](https://huggingface.co/liodon-ai/dental-panoramic-detector) weights, **CC BY-NC 4.0 (non-commercial use only)**, derived from Ultralytics YOLO11 (AGPL-3.0). Check that your use is allowed before deploying.
+- **Bone fracture model:** [MHkhan50/fracatlas-convnext-tiny](https://huggingface.co/MHkhan50/fracatlas-convnext-tiny) by Muzammal Hussain, MIT; stored here in half precision. Trained on [FracAtlas](https://doi.org/10.6084/m9.figshare.22363012) (Abedeen et al., 2023, CC BY 4.0).
 - **Font:** Plus Jakarta Sans, SIL Open Font License 1.1 (`app/assets/fonts/OFL.txt`).
 
 ## Acknowledgements
 
-[Flutter](https://flutter.dev) · [Google ML Kit](https://developers.google.com/ml-kit) · [Tesseract OCR](https://github.com/tesseract-ocr/tesseract) · [tesseract.js](https://github.com/naptha/tesseract.js) · [fl_chart](https://github.com/imaNNeo/fl_chart) · [FastAPI](https://fastapi.tiangolo.com) · [TorchXRayVision](https://github.com/mlmed/torchxrayvision) · [Liodon AI](https://huggingface.co/liodon-ai) · [FracAtlas](https://doi.org/10.6084/m9.figshare.22363012) · [ONNX Runtime](https://onnxruntime.ai) · [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans) · [openFDA](https://open.fda.gov) · [pdfrx](https://github.com/espresso3389/pdfrx) · [Ollama](https://ollama.com) · [Qwen2.5](https://github.com/QwenLM/Qwen2.5)
+[Flutter](https://flutter.dev) · [Google ML Kit](https://developers.google.com/ml-kit) · [Tesseract OCR](https://github.com/tesseract-ocr/tesseract) · [tesseract.js](https://github.com/naptha/tesseract.js) · [fl_chart](https://github.com/imaNNeo/fl_chart) · [pdfrx](https://github.com/espresso3389/pdfrx) · [FastAPI](https://fastapi.tiangolo.com) · [TorchXRayVision](https://github.com/mlmed/torchxrayvision) · [Liodon AI](https://huggingface.co/liodon-ai) · [MHkhan50/fracatlas-convnext-tiny](https://huggingface.co/MHkhan50/fracatlas-convnext-tiny) · [FracAtlas](https://doi.org/10.6084/m9.figshare.22363012) · [GRAZPEDWRI-DX](https://doi.org/10.6084/m9.figshare.14825193) · [ONNX Runtime](https://onnxruntime.ai) · [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans) · [openFDA](https://open.fda.gov) · [Ollama](https://ollama.com) · [Qwen2.5](https://github.com/QwenLM/Qwen2.5)
 
 <div align="center"><sub>Built with Flutter and FastAPI. If this helped you, consider giving it a ⭐</sub></div>

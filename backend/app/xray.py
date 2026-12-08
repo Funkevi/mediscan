@@ -22,6 +22,9 @@ from PIL import Image, ImageOps
 
 MODEL_NAME = os.getenv("XRAY_MODEL", "densenet121-res224-all")
 CACHE_DIR = os.getenv("XRAY_CACHE_DIR") or None  # default: ~/.torchxrayvision
+# The default weights are bundled in app/weights/ (see its README) and used when unaltered.
+BUNDLED_WEIGHTS = "nih-pc-chex-mimic_ch-google-openi-kaggle-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt"
+BUNDLED_SHA256 = "56524913dd16a906422e8d8b66a7a5c46be1d82eb7ac012d8103776f1aa68899"
 TORCH_THREADS = int(os.getenv("XRAY_TORCH_THREADS", "0"))  # 0 = PyTorch's default
 
 # Plain-language names and explanations for each finding the model scores.
@@ -112,10 +115,15 @@ def _load():
             torch.set_flush_denormal(True)
             if TORCH_THREADS:
                 torch.set_num_threads(TORCH_THREADS)
-            # The first load downloads the weights and prints a progress bar
+            # Without the bundled file, the first load downloads the weights and prints a progress bar
             # that some consoles (Windows cp1252) cannot encode; capture it.
+            from . import models_store
+
+            cache_dir = CACHE_DIR
+            if MODEL_NAME == "densenet121-res224-all" and models_store.bundled(BUNDLED_WEIGHTS, BUNDLED_SHA256):
+                cache_dir = str(models_store.BUNDLED_DIR)
             with contextlib.redirect_stdout(io.StringIO()):
-                model = xrv.models.DenseNet(weights=MODEL_NAME, cache_dir=CACHE_DIR)
+                model = xrv.models.DenseNet(weights=MODEL_NAME, cache_dir=cache_dir)
             model.eval()
             _model = model
     return _model

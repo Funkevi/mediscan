@@ -195,3 +195,28 @@ def test_16bit_png_is_scaled_not_clipped():
     assert img.mode == "L"
     lo, hi = img.getextrema()
     assert lo < 10 and hi > 245  # full range kept; PIL's own conversion makes it all 255
+
+
+def test_bundled_model_is_used_only_when_unaltered(tmp_path, monkeypatch):
+    import hashlib
+
+    from app import models_store
+
+    monkeypatch.setattr(models_store, "BUNDLED_DIR", tmp_path)
+    monkeypatch.setattr(models_store, "_verified", {})
+    (tmp_path / "m.onnx").write_bytes(b"weights")
+    good = hashlib.sha256(b"weights").hexdigest()
+    assert models_store.bundled("m.onnx", good) == tmp_path / "m.onnx"
+    monkeypatch.setattr(models_store, "_verified", {})  # results are cached per path
+    assert models_store.bundled("m.onnx", "0" * 64) is None
+    assert models_store.bundled("missing.onnx", good) is None
+
+
+def test_committed_weights_match_their_pinned_hashes():
+    """The model files in app/weights/ are the exact files the code expects."""
+    from app import bone, dental, models_store, xray
+
+    for name, sha in ((bone.BUNDLED_FILE, bone.BUNDLED_SHA256), (dental.MODEL_FILE, dental.MODEL_SHA256),
+                      (xray.BUNDLED_WEIGHTS, xray.BUNDLED_SHA256)):
+        assert (models_store.BUNDLED_DIR / name).is_file(), name
+        assert models_store._sha256(models_store.BUNDLED_DIR / name) == sha, name
