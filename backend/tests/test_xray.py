@@ -124,29 +124,60 @@ def test_dental_rejects_square_image(client, monkeypatch):  # noqa: F811
 def test_bone_fracture_levels(client, monkeypatch):  # noqa: F811
     from app import bone
 
-    monkeypatch.setattr(bone, "_predict", lambda img: 0.81)
-    r = client.post("/xray", headers=DEV, data={"body_part": "bone"},
-                    files={"file": ("wrist.png", png(), "image/png")})
-    assert r.status_code == 200, r.text
-    body = r.json()
-    assert body["body_part"] == "bone"
-    assert [(f["key"], f["level"]) for f in body["findings"]] == [("fracture", "likely")]
+    def level_for(raw):
+        monkeypatch.setattr(bone, "_raw_probability", lambda img: raw)
+        r = client.post("/xray", headers=DEV, data={"body_part": "bone"},
+                        files={"file": ("wrist.png", png(), "image/png")})
+        assert r.status_code == 200, r.text
+        body = r.json()
+        assert body["body_part"] == "bone"
+        [f] = body["findings"]
+        assert f["key"] == "fracture"
+        return f["level"], f["name"]
+
+    assert level_for(0.95)[0] == "likely"
+    assert level_for(0.05)[0] == "unlikely"
+    level, name = level_for(0.5)  # under 80 % sure either way
+    assert level == "possible" and "unclear" in name
 
 
-def test_bone_rescaling_puts_threshold_at_half(monkeypatch):
-    import pytest
-
-    np = pytest.importorskip("numpy")
-
+def test_bone_rescaling_puts_threshold_at_half():
     from app import bone
 
-    # One-layer head whose logit equals the first feature; threshold 0.2.
-    w = np.zeros((1, 3), dtype=np.float32)
-    w[0, 0] = 1
-    monkeypatch.setattr(bone, "_head", (np.zeros(3), np.ones(3), 0.2, [(w, np.zeros(1))]))
-    logit = float(np.log(0.2 / 0.8))
-    monkeypatch.setattr(bone, "_features", lambda img: np.array([logit, 0, 0], dtype=np.float32))
-    assert abs(bone._predict(None) - 0.5) < 1e-6
+    assert abs(bone._scale(bone.THRESHOLD) - 0.5) < 1e-9
+    assert bone._scale(0.0) == 0.0 and abs(bone._scale(1.0) - 1.0) < 1e-9
+    assert bone.UNLIKELY_BELOW < 0.5 < bone.LIKELY_ABOVE
+
+
+def test_model_download_checks_sha256(tmp_path, monkeypatch):
+    import pytest
+
+    from app import models_store
+
+    monkeypatch.setattr(models_store, "MODEL_DIR", tmp_path)
+    (tmp_path / "m.onnx").write_bytes(b"x" * 10)  # present but wrong
+    calls = []
+
+    class FakeStream:
+        def __init__(self, *a, **k):
+            calls.append(a)
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def raise_for_status(self):
+            pass
+
+        def iter_bytes(self, n):
+            yield b"tampered!!"
+
+    monkeypatch.setattr(models_store.httpx, "stream", FakeStream)
+    with pytest.raises(RuntimeError, match="checksum"):
+        models_store.fetch("m.onnx", "https://example.invalid/m", min_bytes=1, sha256="0" * 64)
+    assert calls and not (tmp_path / "m.onnx.part").exists()
 
 
 def test_unknown_body_part(client):  # noqa: F811

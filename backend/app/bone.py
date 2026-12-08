@@ -1,31 +1,48 @@
-"""Bone fracture screening for hand, leg, hip and shoulder X-rays.
+"""Bone fracture screening for hand, leg, hip and shoulder X-rays (optional, experimental).
 
-MediScan's own small classifier, trained on the public FracAtlas dataset
-(CC BY 4.0, https://doi.org/10.6084/m9.figshare.22363012) on top of the frozen
-TorchXRayVision DenseNet-121 image features that the chest check already
-uses, so it needs no extra download. The classifier weights live in
-``app/data/bone_head.npz``; test-set accuracy is in ``bone_head.npz.json``.
+Uses the open ConvNeXt-Tiny fracture classifier by Muzammal Hussain
+(https://huggingface.co/MHkhan50/fracatlas-convnext-tiny, MIT licence), fine-tuned
+end to end on the public FracAtlas dataset (CC BY 4.0). It reports AUROC 0.92 on
+FracAtlas's own test split. MediScan tested it on X-rays from other hospitals it
+never saw: AUROC 0.69 on 2,000 children's wrist X-rays (GRAZPEDWRI-DX) and 0.67 on
+800 images of the Hemg set, so it misses many fractures elsewhere. It is a hint,
+not a diagnosis.
 
-This is an experimental screening aid, not a diagnosis.
+The ONNX file (~111 MB) is downloaded on first use, pinned to one revision and
+checked against its SHA-256. Needs `onnxruntime` (requirements-xray.txt).
 """
 from __future__ import annotations
 
-import json
 import threading
-from pathlib import Path
 
 from PIL import Image, ImageOps
 
-from . import xray
+from . import models_store, xray
 from .xray import Finding
 
-HEAD_FILE = Path(__file__).parent / "data" / "bone_head.npz"
-MODEL_NAME = "MediScan FracAtlas classifier (TorchXRayVision DenseNet-121 features)"
-RESOLUTION = 320
+REVISION = "797305059cbdf5d360970d3a378c21f91481d589"
+MODEL_FILE = "fracatlas-convnext-tiny.onnx"
+MODEL_URL = f"https://huggingface.co/MHkhan50/fracatlas-convnext-tiny/resolve/{REVISION}/convnext_tiny_fracatlas.onnx"
+MODEL_SHA256 = "5b11911f36cbde277bbc250db145701e076d1444433c5fcf7fc28710f32c2688"
+MODEL_NAME = "FracAtlas ConvNeXt-Tiny (MHkhan50, MIT)"
+
+# From the model's config.json: preprocessing, temperature scaling and the
+# validation-chosen threshold. Below 80 % confidence either way the card says
+# to refer the image instead of answering.
+SIZE = 384
+MEAN = (0.485, 0.456, 0.406)
+STD = (0.229, 0.224, 0.225)
+TEMPERATURE = 1.7511969803361616
+THRESHOLD = 0.37005003067843817
+CONFIDENT = 0.8
 
 ABOUT = (
     "A break or crack in a bone. Signs on an X-ray include a dark line through the bone, a step in its edge "
     "or pieces out of line. Small and hairline fractures are easy to miss, so a doctor may order more views."
+)
+UNSURE_ABOUT = (
+    "The model could not decide on this X-ray. That is common with small fractures, unusual views and "
+    "children's bones. Please have a doctor look at it, especially if there is pain or swelling."
 )
 
 
@@ -37,76 +54,63 @@ class NotABoneXray(ValueError):
     pass
 
 
-_head = None
+_session = None
 _lock = threading.Lock()
 
 
 def available() -> bool:
-    return xray.available() and HEAD_FILE.exists()
-
-
-def metrics() -> dict:
     try:
-        return json.loads(HEAD_FILE.with_suffix(".npz.json").read_text())
+        import onnxruntime  # noqa: F401
+        return True
     except Exception:
-        return {}
+        return False
 
 
-def _load_head():
-    global _head
+def _load():
+    global _session
     with _lock:
-        if _head is None:
-            if not HEAD_FILE.exists():
-                raise BoneNotAvailable("The bone fracture model file is missing on this server")
-            import numpy as np
+        if _session is None:
+            try:
+                import onnxruntime as ort
+            except Exception as exc:  # pragma: no cover
+                raise BoneNotAvailable(
+                    "Bone X-ray analysis is not installed on this server (pip install -r requirements-xray.txt)"
+                ) from exc
+            try:
+                path = models_store.fetch(MODEL_FILE, MODEL_URL, min_bytes=100_000_000, sha256=MODEL_SHA256)
+            except Exception as exc:
+                raise BoneNotAvailable(f"The bone fracture model could not be downloaded: {exc}") from exc
+            _session = ort.InferenceSession(str(path), models_store.session_options(ort), providers=["CPUExecutionProvider"])
+    return _session
 
-            d = np.load(HEAD_FILE)
-            hidden = int(d["hidden"])
-            layers = [(d["1_weight"], d["1_bias"])]
-            if hidden:
-                layers.append((d["4_weight"], d["4_bias"]))
-            _head = (d["mu"], d["sd"], float(d["threshold"]), layers)
-    return _head
+
+def _scale(p: float) -> float:
+    """Map a probability so the model's threshold sits at 0.5 (what the app's levels expect)."""
+    return 0.5 * p / THRESHOLD if p < THRESHOLD else 0.5 + 0.5 * (p - THRESHOLD) / (1 - THRESHOLD)
 
 
-def _features(img: Image.Image):
-    """Average of avg+max pooled DenseNet features over the image and its mirror."""
-    try:
-        model = xray._load()
-    except xray.XrayNotAvailable as exc:
-        raise BoneNotAvailable(str(exc)) from exc
+LIKELY_ABOVE = _scale(CONFIDENT)        # confident "fracture"
+UNLIKELY_BELOW = _scale(1 - CONFIDENT)  # confident "no fracture"
+
+
+def _raw_probability(img: Image.Image) -> float:
     import numpy as np
-    import torch
-    import torch.nn.functional as F
-    import torchxrayvision as xrv
 
+    sess = _load()
     g = img.convert("L")
-    w, h = g.size
-    s = max(w, h)
-    canvas = Image.new("L", (s, s), 0)
-    canvas.paste(g, ((s - w) // 2, (s - h) // 2))
-    a = np.asarray(canvas.resize((RESOLUTION, RESOLUTION), Image.BILINEAR), dtype=np.float32)
-    x = torch.from_numpy(xrv.datasets.normalize(a, 255))[None, None]
-    with torch.no_grad():
-        fs = []
-        for xx in (x, torch.flip(x, dims=[3])):
-            f = F.relu(model.features(xx))
-            fs.append(torch.cat([F.adaptive_avg_pool2d(f, 1).flatten(1), F.adaptive_max_pool2d(f, 1).flatten(1)], 1))
-    return ((fs[0] + fs[1]) / 2).numpy()[0]
+    s = SIZE / max(g.size)
+    w, h = max(1, round(g.width * s)), max(1, round(g.height * s))
+    canvas = Image.new("L", (SIZE, SIZE))
+    canvas.paste(g.resize((w, h), Image.BILINEAR), ((SIZE - w) // 2, (SIZE - h) // 2))
+    a = np.asarray(canvas, dtype=np.float32) / 255.0
+    x = np.stack([(a - m) / sd for m, sd in zip(MEAN, STD)])[None].astype(np.float32)
+    logit = float(sess.run(None, {"image": x})[0][0, 0])
+    return float(1 / (1 + np.exp(-logit / TEMPERATURE)))
 
 
 def _predict(img: Image.Image) -> float:
-    """Fracture score rescaled so 0.5 is the tuned decision point."""
-    import numpy as np
-
-    mu, sd, threshold, layers = _load_head()
-    z = (_features(img) - mu) / sd
-    for i, (w, b) in enumerate(layers):
-        z = w @ z + b
-        if i < len(layers) - 1:
-            z = np.maximum(z, 0)
-    p = float(1 / (1 + np.exp(-z[0])))
-    return 0.5 * p / threshold if p < threshold else 0.5 + 0.5 * (p - threshold) / (1 - threshold)
+    """Fracture score rescaled so 0.5 is the model's decision point."""
+    return _scale(_raw_probability(img))
 
 
 def analyse(img: Image.Image) -> list[Finding]:
@@ -115,9 +119,16 @@ def analyse(img: Image.Image) -> list[Finding]:
         xray.check_looks_like_xray(img)
     except xray.NotAChestXray as exc:
         raise NotABoneXray(str(exc).replace("chest X-ray", "bone X-ray")) from exc
-    problem = xray.wrong_body_part(img, "bone")
+    try:
+        problem = xray.wrong_body_part(img, "bone")
+    except xray.XrayNotAvailable:  # the body-part check needs the chest model; skip without it
+        problem = None
     if problem:
         raise NotABoneXray(problem)
     p = min(max(_predict(img), 0.0), 1.0)
-    level = "likely" if p >= 0.75 else "possible" if p >= 0.5 else "unlikely"
-    return [Finding(key="fracture", name="Fracture (broken bone)", probability=round(p, 3), level=level, about=ABOUT)]
+    if p >= LIKELY_ABOVE:
+        return [Finding(key="fracture", name="Fracture (broken bone)", probability=round(p, 3), level="likely", about=ABOUT)]
+    if p <= UNLIKELY_BELOW:
+        return [Finding(key="fracture", name="Fracture (broken bone)", probability=round(p, 3), level="unlikely", about=ABOUT)]
+    return [Finding(key="fracture", name="Fracture: unclear, get it checked", probability=round(p, 3),
+                    level="possible", about=UNSURE_ABOUT)]

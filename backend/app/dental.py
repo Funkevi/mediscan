@@ -83,7 +83,7 @@ def _load():
                     "Dental X-ray analysis is not installed on this server (pip install -r requirements-xray.txt)"
                 ) from exc
             path = models_store.fetch(MODEL_FILE, MODEL_URL)
-            _session = ort.InferenceSession(str(path), providers=["CPUExecutionProvider"])
+            _session = ort.InferenceSession(str(path), models_store.session_options(ort), providers=["CPUExecutionProvider"])
     return _session
 
 

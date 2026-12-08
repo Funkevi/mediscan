@@ -179,6 +179,9 @@ def _forward(img: Image.Image):
     arr = xrv.datasets.normalize(gray, 255)[None, ...]  # (1, H, W) in [-1024, 1024]
     arr = xrv.datasets.XRayCenterCrop()(arr)
     arr = xrv.datasets.XRayResizer(224)(arr)
+    # Set again on every call: creating an ONNX Runtime session (bone and dental
+    # models) resets it, and the check then runs ~20x slower (0.3 s -> 7 s).
+    torch.set_flush_denormal(True)
     with torch.no_grad():
         # Same steps as DenseNet.forward, keeping the features for the body-part check.
         feats = model.features2(torch.from_numpy(arr)[None, ...])

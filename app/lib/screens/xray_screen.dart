@@ -303,7 +303,8 @@ class _Notice extends StatelessWidget {
         'problems and marks some healthy teeth. Only a dentist can diagnose.',
     ScanPart.bone:
         'Experimental. A model trained on the public FracAtlas set of hand, leg, hip and shoulder X-rays '
-        'estimates whether a fracture may be visible. It misses some fractures, especially small ones. If you have pain, '
+        'estimates whether a fracture may be visible. On X-rays from other hospitals it misses many fractures, '
+        'especially wrist and small ones, so a "no fracture" result does not rule one out. If you have pain, '
         'swelling or cannot use the limb, see a doctor whatever the result.',
   };
 

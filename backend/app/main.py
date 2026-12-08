@@ -162,9 +162,9 @@ DENTAL_DISCLAIMER = (
     "misses some decay and can mark healthy teeth. Only a dentist can diagnose: please book a check-up."
 )
 BONE_DISCLAIMER = (
-    "An experimental model trained by MediScan on the public FracAtlas dataset (hand, leg, hip and shoulder "
-    "X-rays). It misses some fractures and can flag healthy bones. If you have pain, swelling or cannot use "
-    "the limb, see a doctor whatever the result."
+    "An experimental open model trained on the public FracAtlas dataset (hand, leg, hip and shoulder X-rays). "
+    "On X-rays from other hospitals it misses many fractures, especially wrist and small ones, and can flag "
+    "healthy bones. If you have pain, swelling or cannot use the limb, see a doctor whatever the result."
 )
 
 

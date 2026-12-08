@@ -22,10 +22,19 @@ other classifier that refuses the wrong kind of X-ray.
 
 Result: 0.93 accuracy in 5-fold cross-validation; 20 of 23 outside Wikimedia Commons X-rays labelled correctly.
 
-## Bone fracture check (`bone/`) — not shipped
+## Bone fracture check (`bone/`)
 
-Two attempts. Neither generalised to X-rays from other hospitals, so the server keeps the
-fracture check switched off. The trained heads and their metrics are in `results/` for reference.
+**Shipped:** the open [FracAtlas ConvNeXt-Tiny](https://huggingface.co/MHkhan50/fracatlas-convnext-tiny) classifier (MIT),
+fine-tuned end to end on FracAtlas. `eval_convnext.py <backend dir> <model dir> <labels.csv>...` tests it with the
+server's preprocessing on X-rays from other hospitals:
+
+| Outside test | AUC | Sensitivity | Specificity |
+|---|---|---|---|
+| GRAZPEDWRI-DX, 2,000 children's wrists | 0.69 | 0.62 | 0.65 |
+| Hemg, 800 de-duplicated images | 0.67 | 0.86 | 0.23 |
+
+**Not shipped:** MediScan's own two attempts, small heads on the frozen chest-model features. Neither generalised to
+X-rays from other hospitals. The heads and their metrics are in `results/` for reference.
 
 | | Trained on | Same-source test AUC | Other-source AUC |
 |---|---|---|---|
