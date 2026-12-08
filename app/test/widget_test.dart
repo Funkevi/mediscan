@@ -15,9 +15,12 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(420, 900));
 
     await tester.pumpWidget(MediScanApp(state: state));
-    expect(find.text('Understand your lab report'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.text('health reports'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('or paste report text'));
+    // Centre the button so it is clear of the floating navigation dock.
+    await Scrollable.ensureVisible(tester.element(find.text('or paste report text')), alignment: 0.5);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('or paste report text'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'Haemoglobin 10.1 g/dL 13 - 17\nFasting glucose 88 mg/dL');

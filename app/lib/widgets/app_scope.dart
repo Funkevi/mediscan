@@ -20,8 +20,8 @@ class AppScope extends InheritedNotifier<AppState> {
 // Glassmorphism
 // ---------------------------------------------------------------------------
 
-/// The app-wide backdrop: a soft gradient with large blurred colour blobs.
-/// Glass cards are frosted panes on top of it.
+/// The app-wide backdrop: deep ink (dark) or porcelain (light) with a soft
+/// aurora of emerald, cyan and indigo light. Glass panes float above it.
 class GlassBackground extends StatelessWidget {
   final Widget child;
   const GlassBackground({super.key, required this.child});
@@ -30,65 +30,75 @@ class GlassBackground extends StatelessWidget {
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
     final base = dark
-        ? const [Color(0xFF07131A), Color(0xFF0B1D26), Color(0xFF10172A)]
-        : const [Color(0xFFE6F4F1), Color(0xFFEAF2FB), Color(0xFFF1ECFA)];
+        ? const [Color(0xFF05080F), Color(0xFF0A1220), Color(0xFF0B0E1C)]
+        : const [Color(0xFFF7F8FB), Color(0xFFF1F5F9), Color(0xFFF5F3FF)];
     final blobs = dark
-        ? const [Color(0xFF0F766E), Color(0xFF1D4ED8), Color(0xFF7C3AED), Color(0xFF0E7490)]
-        : const [Color(0xFF5EEAD4), Color(0xFF93C5FD), Color(0xFFC4B5FD), Color(0xFF67E8F9)];
-    final a = dark ? 0.35 : 0.55;
+        ? const [Color(0xFF0E9F8E), Color(0xFF0B7FA8), Color(0xFF4F46E5), Color(0xFF9333EA)]
+        : const [Color(0xFF99F6E4), Color(0xFFBAE6FD), Color(0xFFC7D2FE), Color(0xFFF5D0FE)];
+    final a = dark ? 0.28 : 0.65;
 
     Widget blob(Color c, double size) => Container(
-          width: size, height: size,
-          decoration: BoxDecoration(shape: BoxShape.circle, color: c.withValues(alpha: a)),
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: RadialGradient(colors: [c.withValues(alpha: a), c.withValues(alpha: 0)]),
+          ),
         );
 
     return Stack(fit: StackFit.expand, children: [
       DecoratedBox(
         decoration: BoxDecoration(
-          gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: base),
+          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: base),
         ),
       ),
-      LayoutBuilder(builder: (context, c) {
-        final w = c.maxWidth, h = c.maxHeight;
-        final s = (w < h ? w : h);
-        return ImageFiltered(
-          imageFilter: ImageFilter.blur(sigmaX: 80, sigmaY: 80, tileMode: TileMode.decal),
-          child: Stack(children: [
-            Positioned(left: -s * 0.25, top: -s * 0.2, child: blob(blobs[0], s * 0.9)),
-            Positioned(right: -s * 0.3, top: h * 0.18, child: blob(blobs[1], s * 0.8)),
-            Positioned(left: w * 0.1, bottom: -s * 0.3, child: blob(blobs[2], s * 0.85)),
-            Positioned(right: w * 0.05, bottom: h * 0.1, child: blob(blobs[3], s * 0.45)),
-          ]),
-        );
-      }),
+      IgnorePointer(
+        child: LayoutBuilder(builder: (context, c) {
+          final w = c.maxWidth, h = c.maxHeight;
+          final s = (w < h ? w : h);
+          return ImageFiltered(
+            imageFilter: ImageFilter.blur(sigmaX: 60, sigmaY: 60, tileMode: TileMode.decal),
+            child: Stack(children: [
+              Positioned(left: -s * 0.35, top: -s * 0.35, child: blob(blobs[0], s * 1.2)),
+              Positioned(right: -s * 0.45, top: h * 0.08, child: blob(blobs[1], s * 1.0)),
+              Positioned(left: -s * 0.2, bottom: -s * 0.4, child: blob(blobs[2], s * 1.1)),
+              Positioned(right: -s * 0.25, bottom: h * 0.12, child: blob(blobs[3], s * 0.7)),
+            ]),
+          );
+        }),
+      ),
       child,
     ]);
   }
 }
 
-/// A frosted-glass panel: blurred backdrop, translucent fill, thin bright border.
+/// A frosted-glass panel: blurred backdrop, translucent fill, a hairline edge
+/// that catches the light at the top, and a soft deep shadow.
 /// Drop-in replacement for [Card].
 class GlassCard extends StatelessWidget {
   final Widget child;
   final Color? color;
+  final Gradient? gradient;
   final double radius;
   final EdgeInsetsGeometry? padding;
   final double blur;
-  const GlassCard({super.key, required this.child, this.color, this.radius = 20, this.padding, this.blur = 18});
+  const GlassCard(
+      {super.key, required this.child, this.color, this.gradient, this.radius = 24, this.padding, this.blur = 20});
 
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
     final r = BorderRadius.circular(radius);
-    final fill = color ?? (dark ? Colors.white.withValues(alpha: 0.07) : Colors.white.withValues(alpha: 0.55));
+    final fill = color ?? (dark ? const Color(0xFF16213A).withValues(alpha: 0.55) : Colors.white.withValues(alpha: 0.72));
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: r,
         boxShadow: [
           BoxShadow(
-            color: (dark ? Colors.black : const Color(0xFF0F3D3A)).withValues(alpha: dark ? 0.30 : 0.08),
-            blurRadius: 24,
-            offset: const Offset(0, 8),
+            color: (dark ? Colors.black : const Color(0xFF1E293B)).withValues(alpha: dark ? 0.35 : 0.06),
+            blurRadius: 32,
+            spreadRadius: -4,
+            offset: const Offset(0, 14),
           ),
         ],
       ),
@@ -99,24 +109,23 @@ class GlassCard extends StatelessWidget {
           // Fill (tint) and sheen are separate layers: a BoxDecoration ignores
           // `color` when a gradient is set.
           child: DecoratedBox(
-            decoration: BoxDecoration(borderRadius: r, color: fill),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: r,
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    Colors.white.withValues(alpha: dark ? 0.06 : 0.35),
-                    Colors.white.withValues(alpha: 0.0),
-                  ],
+            decoration: BoxDecoration(borderRadius: r, color: gradient == null ? fill : null, gradient: gradient),
+            child: CustomPaint(
+              foregroundPainter: _EdgePainter(radius, dark),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: r,
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.center,
+                    colors: [Colors.white.withValues(alpha: dark ? 0.05 : 0.4), Colors.white.withValues(alpha: 0)],
+                  ),
                 ),
-                border: Border.all(color: Colors.white.withValues(alpha: dark ? 0.12 : 0.7), width: 1),
-              ),
-              // Material sits inside the decoration so ListTile/InkWell ink shows.
-              child: Material(
-                type: MaterialType.transparency,
-                child: padding == null ? child : Padding(padding: padding!, child: child),
+                // Material sits inside the decoration so ListTile/InkWell ink shows.
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: padding == null ? child : Padding(padding: padding!, child: child),
+                ),
               ),
             ),
           ),
@@ -126,27 +135,109 @@ class GlassCard extends StatelessWidget {
   }
 }
 
-/// Wraps a bar (navigation bar / rail) in frosted glass.
+/// Hairline border that is brighter at the top, like light on glass.
+class _EdgePainter extends CustomPainter {
+  final double radius;
+  final bool dark;
+  _EdgePainter(this.radius, this.dark);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1
+      ..shader = LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: dark
+            ? [Colors.white.withValues(alpha: 0.18), Colors.white.withValues(alpha: 0.04)]
+            : [Colors.white, Colors.white.withValues(alpha: 0.5)],
+      ).createShader(rect);
+    canvas.drawRRect(RRect.fromRectAndRadius(rect.deflate(0.5), Radius.circular(radius)), paint);
+  }
+
+  @override
+  bool shouldRepaint(_EdgePainter old) => old.dark != dark || old.radius != radius;
+}
+
+/// Frosted glass for bars. [floating] makes a rounded dock with margins.
 class GlassBar extends StatelessWidget {
   final Widget child;
-  const GlassBar({super.key, required this.child});
+  final bool floating;
+  const GlassBar({super.key, required this.child, this.floating = false});
 
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
+    if (floating) {
+      return SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+          child: GlassCard(
+            radius: 30,
+            blur: 28,
+            color: dark ? const Color(0xFF111A2E).withValues(alpha: 0.78) : Colors.white.withValues(alpha: 0.82),
+            child: Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: child),
+          ),
+        ),
+      );
+    }
     return ClipRect(
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: dark ? Colors.white.withValues(alpha: 0.05) : Colors.white.withValues(alpha: 0.45),
-            border: Border.all(color: Colors.white.withValues(alpha: dark ? 0.08 : 0.6), width: 0.8),
+            color: dark ? Colors.white.withValues(alpha: 0.04) : Colors.white.withValues(alpha: 0.55),
+            border: Border(
+              right: BorderSide(color: Colors.white.withValues(alpha: dark ? 0.08 : 0.7), width: 0.8),
+            ),
           ),
           child: child,
         ),
       ),
     );
   }
+}
+
+/// Fades and lifts its child into place, optionally after a short delay,
+/// for a gentle staggered entrance.
+class FadeSlideIn extends StatefulWidget {
+  final Widget child;
+  final int delayMs;
+  const FadeSlideIn({super.key, required this.child, this.delayMs = 0});
+
+  @override
+  State<FadeSlideIn> createState() => _FadeSlideInState();
+}
+
+class _FadeSlideInState extends State<FadeSlideIn> with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 520));
+  late final _curve = CurvedAnimation(parent: _c, curve: Curves.easeOutCubic);
+
+  @override
+  void initState() {
+    super.initState();
+    Future.delayed(Duration(milliseconds: widget.delayMs), () {
+      if (mounted) _c.forward();
+    });
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => FadeTransition(
+        opacity: _curve,
+        child: SlideTransition(
+          position: Tween(begin: const Offset(0, 0.06), end: Offset.zero).animate(_curve),
+          child: widget.child,
+        ),
+      );
 }
 
 /// Colours for result status, readable in light and dark themes.
@@ -292,9 +383,18 @@ class IconBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = color ?? Theme.of(context).colorScheme.primary;
     return Container(
-      width: size, height: size,
-      decoration: BoxDecoration(color: c.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(size * 0.32)),
-      child: Icon(icon, color: c, size: size * 0.52),
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(size * 0.34),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [c.withValues(alpha: 0.22), c.withValues(alpha: 0.08)],
+        ),
+        border: Border.all(color: c.withValues(alpha: 0.18)),
+      ),
+      child: Icon(icon, color: c, size: size * 0.5),
     );
   }
 }
@@ -333,9 +433,14 @@ class EmptyState extends StatelessWidget {
           constraints: const BoxConstraints(maxWidth: 360),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Container(
-              width: 88, height: 88,
-              decoration: BoxDecoration(color: cs.primaryContainer.withValues(alpha: 0.6), shape: BoxShape.circle),
-              child: Icon(icon, size: 40, color: cs.primary),
+              width: 96,
+              height: 96,
+              decoration: const BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFF0E9F8E), Color(0xFF4F46E5)],
+              )),
+              child: Icon(icon, size: 42, color: Colors.white),
             ),
             const SizedBox(height: 20),
             Text(title, style: Theme.of(context).textTheme.titleLarge, textAlign: TextAlign.center),
@@ -360,6 +465,56 @@ class Constrained extends StatelessWidget {
         alignment: Alignment.topCenter,
         child: ConstrainedBox(constraints: BoxConstraints(maxWidth: maxWidth), child: child),
       );
+}
+
+/// True on desktop and wide web windows, where screens use two columns.
+bool isWide(BuildContext context) => MediaQuery.sizeOf(context).width >= 1000;
+
+/// Side-by-side panes on wide screens, stacked on phones.
+class TwoPane extends StatelessWidget {
+  final Widget left;
+  final Widget? right;
+  final int leftFlex, rightFlex;
+  const TwoPane({super.key, required this.left, this.right, this.leftFlex = 1, this.rightFlex = 1});
+
+  @override
+  Widget build(BuildContext context) {
+    final r = right;
+    if (isWide(context) && r != null) {
+      return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Expanded(flex: leftFlex, child: left),
+        const SizedBox(width: 28),
+        Expanded(flex: rightFlex, child: r),
+      ]);
+    }
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      left,
+      if (r != null) ...[const SizedBox(height: 16), r],
+    ]);
+  }
+}
+
+/// Empty right-hand pane on wide screens, before there is a result.
+class ResultPlaceholder extends StatelessWidget {
+  final IconData icon;
+  final String title, message;
+  const ResultPlaceholder({super.key, required this.icon, required this.title, required this.message});
+
+  @override
+  Widget build(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    return GlassCard(
+      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 64),
+      child: Column(children: [
+        IconBadge(icon, size: 72),
+        const SizedBox(height: 18),
+        Text(title, style: tt.titleLarge, textAlign: TextAlign.center),
+        const SizedBox(height: 6),
+        Text(message, style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant, height: 1.45), textAlign: TextAlign.center),
+      ]),
+    );
+  }
 }
 
 class DisclaimerNote extends StatelessWidget {

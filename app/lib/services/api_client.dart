@@ -40,9 +40,10 @@ class ApiClient {
   }
 
   /// Chest X-ray screening (needs the server's optional X-ray model).
-  Future<XrayResult> xray(Uint8List bytes, String filename) async {
+  Future<XrayResult> xray(Uint8List bytes, String filename, {String bodyPart = 'chest'}) async {
     final req = http.MultipartRequest('POST', _u('/xray'))
       ..headers['X-Device-Id'] = deviceId
+      ..fields['body_part'] = bodyPart
       ..files.add(http.MultipartFile.fromBytes('file', bytes, filename: filename));
     final res = await http.Response.fromStream(await _http.send(req).timeout(const Duration(seconds: 120)));
     if (res.statusCode == 422 || res.statusCode == 503 || res.statusCode == 400 || res.statusCode == 413) {
@@ -126,14 +127,28 @@ class XrayFinding {
       );
 }
 
+/// A marked area on the image, in 0-1 fractions of its width and height.
+class XrayBox {
+  final String label;
+  final double score, x, y, w, h;
+  const XrayBox(this.label, this.score, this.x, this.y, this.w, this.h);
+  factory XrayBox.fromJson(Map<String, dynamic> j) => XrayBox(j['label'] as String, (j['score'] as num).toDouble(),
+      (j['x'] as num).toDouble(), (j['y'] as num).toDouble(), (j['w'] as num).toDouble(), (j['h'] as num).toDouble());
+}
+
 class XrayResult {
+  final String bodyPart;
   final String model;
   final String disclaimer;
   final List<XrayFinding> findings;
-  const XrayResult({required this.model, required this.disclaimer, required this.findings});
+  final List<XrayBox> boxes;
+  const XrayResult(
+      {this.bodyPart = 'chest', required this.model, required this.disclaimer, required this.findings, this.boxes = const []});
   factory XrayResult.fromJson(Map<String, dynamic> j) => XrayResult(
+        bodyPart: j['body_part'] as String? ?? 'chest',
         model: j['model'] as String,
         disclaimer: j['disclaimer'] as String,
         findings: [for (final f in j['findings'] as List) XrayFinding.fromJson(f as Map<String, dynamic>)],
+        boxes: [for (final b in j['boxes'] as List? ?? const []) XrayBox.fromJson(b as Map<String, dynamic>)],
       );
 }

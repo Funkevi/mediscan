@@ -2,14 +2,14 @@ import os
 from contextlib import asynccontextmanager
 from typing import Annotated
 
-from fastapi import Depends, FastAPI, File, Header, HTTPException, Response, UploadFile
+from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Response, UploadFile
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from PIL import UnidentifiedImageError
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
-from . import models, schemas, summarizer, xray
+from . import bone, dental, models, schemas, summarizer, xray
 from .db import Base, engine, get_db
 from .ocr import OcrNotAvailable, image_to_text
 
@@ -51,7 +51,7 @@ Device = Annotated[str, Depends(device_id)]
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "llm": bool(summarizer.OLLAMA_URL), "xray": xray.available()}
+    return {"status": "ok", "llm": bool(summarizer.OLLAMA_URL), "xray": xray.available(), "dental": dental.available(), "bone": bone.available()}
 
 
 @app.put("/reports/{report_id}", response_model=schemas.ReportOut)
@@ -157,23 +157,45 @@ XRAY_DISCLAIMER = (
     "not there, and it only understands chest X-rays. It is not a diagnosis: a radiologist or doctor must "
     "read the X-ray."
 )
+DENTAL_DISCLAIMER = (
+    "Screening hints from an open research model (Liodon AI YOLO11-N, about 60% precision and recall). It "
+    "misses some decay and can mark healthy teeth. Only a dentist can diagnose: please book a check-up."
+)
+BONE_DISCLAIMER = (
+    "An experimental model trained by MediScan on the public FracAtlas dataset (hand, leg, hip and shoulder "
+    "X-rays). It misses some fractures and can flag healthy bones. If you have pain, swelling or cannot use "
+    "the limb, see a doctor whatever the result."
+)
 
 
 @app.post("/xray", response_model=schemas.XrayOut)
-async def analyse_xray(_: Device, file: UploadFile = File(...)):
+async def analyse_xray(_: Device, file: UploadFile = File(...), body_part: str = Form("chest")):
+    if body_part not in ("chest", "dental", "bone"):
+        raise HTTPException(400, "body_part must be chest, dental or bone")
     data = await file.read(MAX_UPLOAD + 1)
     if len(data) > MAX_UPLOAD:
         raise HTTPException(413, "Image is larger than 10 MB")
     try:
-        findings = await run_in_threadpool(xray.analyse, data)
-    except xray.XrayNotAvailable as exc:
+        img = xray.open_image(data)
+        if body_part == "dental":
+            res = await run_in_threadpool(dental.analyse, img)
+            findings, boxes, model, note = res.findings, res.boxes, "liodon-ai dental YOLO11-N", DENTAL_DISCLAIMER
+        elif body_part == "bone":
+            findings = await run_in_threadpool(bone.analyse, img)
+            boxes, model, note = [], bone.MODEL_NAME, BONE_DISCLAIMER
+        else:
+            findings = await run_in_threadpool(xray.analyse, img)
+            boxes, model, note = [], xray.MODEL_NAME, XRAY_DISCLAIMER
+    except (xray.XrayNotAvailable, dental.DentalNotAvailable, bone.BoneNotAvailable) as exc:
         raise HTTPException(503, str(exc))
-    except xray.NotAChestXray as exc:
+    except (xray.NotAChestXray, dental.NotADentalXray, bone.NotABoneXray) as exc:
         raise HTTPException(422, str(exc))
     except ValueError as exc:
         raise HTTPException(400, str(exc))
     return schemas.XrayOut(
-        model=xray.MODEL_NAME,
+        body_part=body_part,
+        model=model,
         findings=[schemas.XrayFinding(**f.__dict__) for f in findings],
-        disclaimer=XRAY_DISCLAIMER,
+        boxes=[schemas.XrayBox(**b.__dict__) for b in boxes],
+        disclaimer=note,
     )

@@ -56,6 +56,28 @@ class _SettingsScreenState extends State<SettingsScreen> {
               padding: const EdgeInsets.all(16),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Row(children: [
+                  const IconBadge(Icons.palette_outlined),
+                  const SizedBox(width: 12),
+                  Expanded(child: Text('Appearance', style: tt.titleMedium)),
+                ]),
+                const SizedBox(height: 14),
+                SegmentedButton<ThemeMode>(
+                  segments: const [
+                    ButtonSegment(value: ThemeMode.system, icon: Icon(Icons.brightness_auto_rounded), label: Text('System')),
+                    ButtonSegment(value: ThemeMode.light, icon: Icon(Icons.light_mode_rounded), label: Text('Light')),
+                    ButtonSegment(value: ThemeMode.dark, icon: Icon(Icons.dark_mode_rounded), label: Text('Dark')),
+                  ],
+                  selected: {state.themeMode},
+                  showSelectedIcon: false,
+                  onSelectionChanged: (s) => state.setThemeMode(s.first),
+                ),
+              ]),
+            ),
+            const SizedBox(height: 12),
+            GlassCard(
+              padding: const EdgeInsets.all(16),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Row(children: [
                   const IconBadge(Icons.cloud_outlined),
                   const SizedBox(width: 12),
                   Expanded(child: Text('Server (optional)', style: tt.titleMedium)),

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:math';
 
+import 'package:flutter/material.dart' show ThemeMode;
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -21,6 +22,7 @@ class AppState extends ChangeNotifier {
   static const _kBackend = 'backend_url';
   static const _kDevice = 'device_id';
   static const _kSync = 'sync_enabled';
+  static const _kTheme = 'theme_mode';
 
   final SharedPreferences _prefs;
   final ReferenceDb refs;
@@ -33,6 +35,7 @@ class AppState extends ChangeNotifier {
 
   List<Report> _reports = [];
   bool syncEnabled;
+  ThemeMode themeMode = ThemeMode.system;
   String? lastSyncError;
 
   AppState._(this._prefs, this.refs, this.api, this.syncEnabled, this.medicines)
@@ -54,6 +57,7 @@ class AppState extends ChangeNotifier {
       prefs.getBool(_kSync) ?? false,
       medicines ?? MedicineService(),
     );
+    state.themeMode = ThemeMode.values.asNameMap()[prefs.getString(_kTheme)] ?? ThemeMode.system;
     state._loadReports();
     return state;
   }
@@ -122,6 +126,12 @@ class AppState extends ChangeNotifier {
     api.baseUrl = url.trim();
     await _prefs.setString(_kBackend, api.baseUrl);
     notifyListeners();
+  }
+
+  Future<void> setThemeMode(ThemeMode m) async {
+    themeMode = m;
+    notifyListeners();
+    await _prefs.setString(_kTheme, m.name);
   }
 
   Future<void> setSyncEnabled(bool v) async {

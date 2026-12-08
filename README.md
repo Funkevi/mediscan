@@ -81,9 +81,12 @@ It does all of this **offline**. Health data is sensitive, so the core pipeline 
 | 📈 **History and trends** | Every report is saved on the device, with a trend chart for each test that shades the normal range |
 | ☁️ **Optional sync** | Two-way sync with a self-hosted FastAPI + PostgreSQL server |
 | 🩻 **Chest X-ray screening** *(optional, server)* | An open research model ([TorchXRayVision](https://github.com/mlmed/torchxrayvision)) checks a chest X-ray for **18 findings** (pneumonia, fluid, enlarged heart, collapsed lung, nodules, fractures and more) and explains each in plain words. A screening aid, not a diagnosis |
+| 🦷 **Dental X-ray check** *(optional, server)* | On a panoramic dental X-ray (OPG), an open model ([Liodon AI YOLO11-N](https://huggingface.co/liodon-ai/dental-panoramic-detector)) marks possible **decay, root-tip infection and impacted teeth**, drawn as coloured boxes on the image |
+| 🦴 **Bone fracture check** *(optional, server, experimental)* | A small classifier trained by MediScan on the public [FracAtlas](https://doi.org/10.6084/m9.figshare.22363012) dataset estimates whether a **hand, leg, hip or shoulder** X-ray shows a fracture. *The trained weights are not published yet; until then the server reports this check as unavailable* |
+| 📝 **Scan report explainer** | Paste or upload any radiology report (X-ray, CT, MRI, ultrasound, any body part). 90 common terms are explained in plain words and sorted into *needs prompt attention*, *discuss with your doctor*, *usually minor* and *reassuring*; negations such as "no fracture" are recognised. Runs on the device |
 | 💊 **Medicine guide** | 45 common medicines offline (uses, how to take, side effects, when to get help, lab results they change), searchable by brand name. Anything else is looked up in the US FDA's official labels via [openFDA](https://open.fda.gov) |
 | 🔗 **Results ↔ medicines** | Each lab result lists medicines that can change it, e.g. metformin → vitamin B12 |
-| 🪟 **Glass design** | A frosted-glass interface with a bottom bar on phones and a side rail on tablets, desktop and web |
+| 🪟 **Premium glass design** | Frosted-glass cards, gradient accents and the [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans) font. Light, dark or system theme. A floating dock on phones; a side rail and two-column layouts on desktop and web |
 
 ---
 
@@ -250,13 +253,13 @@ docker compose exec ollama ollama pull qwen2.5:1.5b
 docker compose up -d api
 ```
 
-**Add chest X-ray screening**
+**Add X-ray screening (chest, teeth, bones)**
 
 ```bash
-WITH_XRAY=true docker compose up -d --build api   # installs CPU PyTorch + TorchXRayVision (~700 MB)
+WITH_XRAY=true docker compose up -d --build api   # installs CPU PyTorch, TorchXRayVision and ONNX Runtime (~750 MB)
 ```
 
-The model weights (~28 MB) download on the first X-ray and are kept in the `models` volume. Without Docker: `pip install -r requirements-xray.txt`.
+The chest model weights (~28 MB) download on the first X-ray, and the dental model (~10 MB) on the first dental X-ray; both are kept in the `models` volume. The bone classifier is loaded from `backend/app/data/bone_head.npz` (coming soon) and reuses the chest model's image features. Without Docker: `pip install -r requirements-xray.txt`.
 
 **Without Docker**
 
@@ -292,7 +295,8 @@ Backend environment variables (set them in `.env` when using Docker Compose):
 | `CORS_ORIGINS` | `*` | Comma-separated allowed origins for the web app |
 | `WITH_XRAY` | `false` | Docker build arg: install the optional chest X-ray model |
 | `XRAY_MODEL` | `densenet121-res224-all` | TorchXRayVision weights to use |
-| `XRAY_CACHE_DIR` | `~/.torchxrayvision` | Where model weights are stored (`/srv/models` in Docker) |
+| `XRAY_CACHE_DIR` | `~/.torchxrayvision` | Where chest model weights are stored (`/srv/models` in Docker) |
+| `MEDISCAN_MODEL_DIR` | `~/.mediscan/models` | Where the dental model is downloaded |
 
 To support more tests or change the explanations, edit [`app/assets/reference_ranges.json`](app/assets/reference_ranges.json). Each entry holds a test's key, name, unit, `low`/`high`, aliases and the plain-language text.
 
@@ -312,7 +316,7 @@ Every endpoint except `/health` needs an `X-Device-Id` header (8–64 alphanumer
 | `GET` | `/trends/{key}` | Time series for one test, plus a trend `direction` (`up` / `down` / `flat`) |
 | `POST` | `/summarize` | Plain-language summary of a list of results (`source`: `llm` or `rules`) |
 | `POST` | `/ocr` | Multipart image upload → extracted text (max 10 MB) |
-| `POST` | `/xray` | Multipart chest X-ray image → 18 findings with a score and `level` (`likely` / `possible` / `unlikely`). `422` if it is not an X-ray, `503` if the model is not installed |
+| `POST` | `/xray` | Multipart X-ray image plus a `body_part` field (`chest`, `dental` or `bone`) → findings with a score and `level` (`likely` / `possible` / `unlikely`), and for dental X-rays the marked `boxes`. `422` if the image does not look like that kind of X-ray, `503` if the model is not installed |
 
 <details>
 <summary><b>Example: get a summary</b></summary>
@@ -457,7 +461,8 @@ On every push and pull request, [GitHub Actions](.github/workflows/ci.yml) runs:
 - The default ranges are general adult values. They are not adjusted for age, sex, pregnancy or the lab's method.
 - OCR accuracy depends on photo quality. A flat, well-lit and in-focus photo works best.
 - The rule-based explanations are short, general information, not medical advice.
-- **Chest X-ray screening is not a diagnosis.** The model was trained on public research datasets, can miss findings or flag ones that are not there, and only understands frontal chest X-rays. It cannot read other body parts, CT or MRI. A radiologist must read every X-ray.
+- **X-ray screening is not a diagnosis.** The models were trained on public research datasets and can miss findings or flag ones that are not there. The chest model only understands frontal chest X-rays; the dental model only panoramic dental X-rays and is right about 6 times in 10; the bone model is experimental and misses some fractures, especially small ones. Other body parts, CT and MRI images are not analysed: use the scan report explainer for their written reports. A radiologist or dentist must read every X-ray.
+- The scan report explainer matches known terms in the text. It does not understand every sentence, so always read the radiologist's conclusion and ask your doctor.
 - The medicine guide is general information summarised from public prescribing information. Doses and safety depend on the person: ask a doctor or pharmacist. The official labels are written for US healthcare professionals.
 
 ---
@@ -466,7 +471,8 @@ On every push and pull request, [GitHub Actions](.github/workflows/ci.yml) runs:
 
 - [x] PDF import with direct text extraction
 - [x] Chest X-ray screening and a medicine guide
-- [ ] Explain radiology reports (X-ray, CT, MRI) in plain language
+- [x] Explain radiology reports (X-ray, CT, MRI, ultrasound) in plain language
+- [x] Dental panoramic and bone fracture X-ray checks
 - [ ] Age- and sex-specific reference ranges
 - [ ] More tests (full liver and kidney panels, iron studies, urine analysis)
 - [ ] More report languages (Hindi and other Indian languages)
@@ -493,10 +499,17 @@ Bug reports with a **redacted** example of the OCR text that was parsed wrongly 
 
 ## License
 
-Released under the [MIT License](LICENSE).
+The MediScan code is released under the [MIT License](LICENSE).
+
+Third-party models, data and fonts keep their own licences:
+
+- **Dental model:** the Liodon AI weights are CC BY-NC 4.0 (non-commercial use only) and derive from Ultralytics YOLO11 (AGPL-3.0). They are not included in this repository; the server downloads them on first use. Check that your use is allowed before deploying.
+- **Bone classifier:** trained on [FracAtlas](https://doi.org/10.6084/m9.figshare.22363012) (Abedeen et al., 2023, CC BY 4.0).
+- **Chest model:** [TorchXRayVision](https://github.com/mlmed/torchxrayvision) (Apache-2.0).
+- **Font:** Plus Jakarta Sans, SIL Open Font License 1.1 (`app/assets/fonts/OFL.txt`).
 
 ## Acknowledgements
 
-[Flutter](https://flutter.dev) · [Google ML Kit](https://developers.google.com/ml-kit) · [Tesseract OCR](https://github.com/tesseract-ocr/tesseract) · [tesseract.js](https://github.com/naptha/tesseract.js) · [fl_chart](https://github.com/imaNNeo/fl_chart) · [FastAPI](https://fastapi.tiangolo.com) · [TorchXRayVision](https://github.com/mlmed/torchxrayvision) · [openFDA](https://open.fda.gov) · [pdfrx](https://github.com/espresso3389/pdfrx) · [Ollama](https://ollama.com) · [Qwen2.5](https://github.com/QwenLM/Qwen2.5)
+[Flutter](https://flutter.dev) · [Google ML Kit](https://developers.google.com/ml-kit) · [Tesseract OCR](https://github.com/tesseract-ocr/tesseract) · [tesseract.js](https://github.com/naptha/tesseract.js) · [fl_chart](https://github.com/imaNNeo/fl_chart) · [FastAPI](https://fastapi.tiangolo.com) · [TorchXRayVision](https://github.com/mlmed/torchxrayvision) · [Liodon AI](https://huggingface.co/liodon-ai) · [FracAtlas](https://doi.org/10.6084/m9.figshare.22363012) · [ONNX Runtime](https://onnxruntime.ai) · [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans) · [openFDA](https://open.fda.gov) · [pdfrx](https://github.com/espresso3389/pdfrx) · [Ollama](https://ollama.com) · [Qwen2.5](https://github.com/QwenLM/Qwen2.5)
 
 <div align="center"><sub>Built with Flutter and FastAPI. If this helped you, consider giving it a ⭐</sub></div>

@@ -1,0 +1,1104 @@
+{
+ "_note": "Plain-language radiology glossary for education. Not medical advice.",
+ "terms": [
+  {
+   "term": "Abscess",
+   "aliases": [
+    "abscess",
+    "abscesses",
+    "collection"
+   ],
+   "plain": "A pocket of pus from an infection. Usually needs drainage or antibiotics.",
+   "level": "urgent",
+   "area": "general"
+  },
+  {
+   "term": "Aneurysm",
+   "aliases": [
+    "aneurysm",
+    "aneurysmal",
+    "ectasia",
+    "ectatic"
+   ],
+   "plain": "A bulging blood vessel. Large ones need monitoring or treatment.",
+   "level": "discuss",
+   "area": "general"
+  },
+  {
+   "term": "Aortic dissection",
+   "aliases": [
+    "aortic dissection",
+    "dissection"
+   ],
+   "plain": "A tear in the wall of the main artery. This is an emergency.",
+   "level": "urgent",
+   "area": "chest"
+  },
+  {
+   "term": "Appendicitis",
+   "aliases": [
+    "appendicitis",
+    "inflamed appendix"
+   ],
+   "plain": "An inflamed appendix. Usually needs urgent treatment.",
+   "level": "urgent",
+   "area": "abdomen"
+  },
+  {
+   "term": "Artefact",
+   "aliases": [
+    "artefact",
+    "artifact",
+    "motion artifact"
+   ],
+   "plain": "Something on the image caused by the scanner or movement, not by the body.",
+   "level": "normal",
+   "area": "general"
+  },
+  {
+   "term": "Ascites",
+   "aliases": [
+    "ascites",
+    "free fluid"
+   ],
+   "plain": "Fluid in the belly.",
+   "level": "discuss",
+   "area": "abdomen"
+  },
+  {
+   "term": "Atelectasis",
+   "aliases": [
+    "atelectasis",
+    "atelectatic",
+    "volume loss",
+    "collapse"
+   ],
+   "plain": "Part of the lung is not fully inflated. Common after surgery or with shallow breathing.",
+   "level": "watch",
+   "area": "chest"
+  },
+  {
+   "term": "Atrophy",
+   "aliases": [
+    "atrophy",
+    "atrophic",
+    "volume loss",
+    "involutional"
+   ],
+   "plain": "Shrinking of tissue. Mild brain atrophy is normal with ageing.",
+   "level": "watch",
+   "area": "brain"
+  },
+  {
+   "term": "Benign",
+   "aliases": [
+    "benign",
+    "likely benign",
+    "probably benign"
+   ],
+   "plain": "Not cancer and not harmful in itself.",
+   "level": "normal",
+   "area": "general"
+  },
+  {
+   "term": "BI-RADS",
+   "aliases": [
+    "bi-rads",
+    "birads"
+   ],
+   "plain": "A breast imaging score from 0 to 6. 1 to 2 is normal or benign, 3 is probably benign (short follow-up), 4 and 5 need a biopsy.",
+   "level": "discuss",
+   "area": "breast"
+  },
+  {
+   "term": "Bone lesion",
+   "aliases": [
+    "lytic",
+    "sclerotic lesion",
+    "blastic",
+    "destructive lesion",
+    "periosteal reaction"
+   ],
+   "plain": "An area of bone that looks abnormal. Needs further tests to find the cause.",
+   "level": "urgent",
+   "area": "bone"
+  },
+  {
+   "term": "Bowel obstruction",
+   "aliases": [
+    "bowel obstruction",
+    "obstruction",
+    "dilated bowel loops",
+    "dilated loops",
+    "ileus"
+   ],
+   "plain": "The bowel is blocked or not moving. Needs urgent assessment.",
+   "level": "urgent",
+   "area": "abdomen"
+  },
+  {
+   "term": "Bronchiectasis",
+   "aliases": [
+    "bronchiectasis"
+   ],
+   "plain": "Permanently widened airways that make it easier for mucus and infection to build up.",
+   "level": "discuss",
+   "area": "chest"
+  },
+  {
+   "term": "Calcification",
+   "aliases": [
+    "calcification",
+    "calcifications",
+    "calcified",
+    "calcific"
+   ],
+   "plain": "Calcium deposits. Usually harmless and often from old inflammation or ageing.",
+   "level": "watch",
+   "area": "general"
+  },
+  {
+   "term": "Cardiomegaly",
+   "aliases": [
+    "cardiomegaly",
+    "enlarged heart",
+    "cardiac enlargement",
+    "heart is enlarged"
+   ],
+   "plain": "The heart looks larger than usual. Needs a check of heart function (for example an echo).",
+   "level": "discuss",
+   "area": "chest"
+  },
+  {
+   "term": "Cholecystitis",
+   "aliases": [
+    "cholecystitis"
+   ],
+   "plain": "An inflamed gallbladder, usually from gallstones.",
+   "level": "urgent",
+   "area": "abdomen"
+  },
+  {
+   "term": "Cirrhosis",
+   "aliases": [
+    "cirrhosis",
+    "cirrhotic",
+    "nodular liver"
+   ],
+   "plain": "Long-term scarring of the liver.",
+   "level": "discuss",
+   "area": "abdomen"
+  },
+  {
+   "term": "Clear lungs",
+   "aliases": [
+    "lungs are clear",
+    "lung fields are clear",
+    "clear lung fields",
+    "clear lungs"
+   ],
+   "plain": "No sign of infection, fluid or other problems in the lungs.",
+   "level": "normal",
+   "area": "chest"
+  },
+  {
+   "term": "Compression fracture",
+   "aliases": [
+    "compression fracture",
+    "wedge fracture",
+    "vertebral collapse",
+    "loss of vertebral height",
+    "loss of height"
+   ],
+   "plain": "A vertebra has partly collapsed, often due to weak bones.",
+   "level": "discuss",
+   "area": "spine"
+  },
+  {
+   "term": "Consolidation",
+   "aliases": [
+    "consolidation",
+    "consolidations",
+    "air space disease",
+    "airspace opacity"
+   ],
+   "plain": "Part of the lung is filled with fluid or pus instead of air, often from pneumonia.",
+   "level": "discuss",
+   "area": "chest"
+  },
+  {
+   "term": "Cord compression",
+   "aliases": [
+    "cord compression",
+    "compression of the cord",
+    "cauda equina",
+    "myelopathy"
+   ],
+   "plain": "The spinal cord or nerve bundle is being squeezed. Get urgent medical care, especially with weakness or bladder or bowel problems.",
+   "level": "urgent",
+   "area": "spine"
+  },
+  {
+   "term": "Cyst",
+   "aliases": [
+    "cyst",
+    "cysts",
+    "cystic"
+   ],
+   "plain": "A fluid-filled sac. Simple cysts are very common and usually harmless.",
+   "level": "watch",
+   "area": "general"
+  },
+  {
+   "term": "Degenerative changes",
+   "aliases": [
+    "degenerative",
+    "degeneration",
+    "wear and tear",
+    "spondylosis"
+   ],
+   "plain": "Normal wear and tear with age, like greying hair on the inside.",
+   "level": "watch",
+   "area": "general"
+  },
+  {
+   "term": "Disc bulge",
+   "aliases": [
+    "disc bulge",
+    "disc bulges",
+    "bulging disc",
+    "disc protrusion",
+    "protrusion"
+   ],
+   "plain": "A spinal disc pushes out a little. Very common, and often causes no symptoms.",
+   "level": "watch",
+   "area": "spine"
+  },
+  {
+   "term": "Disc herniation",
+   "aliases": [
+    "herniation",
+    "herniated",
+    "prolapse",
+    "prolapsed",
+    "extrusion",
+    "slipped disc"
+   ],
+   "plain": "Part of a spinal disc has pushed out and may press on a nerve, causing back or leg pain.",
+   "level": "discuss",
+   "area": "spine"
+  },
+  {
+   "term": "Dislocation",
+   "aliases": [
+    "dislocation",
+    "dislocated",
+    "subluxation",
+    "subluxed"
+   ],
+   "plain": "A joint has come out (or partly out) of its normal position. Needs prompt treatment.",
+   "level": "urgent",
+   "area": "bone"
+  },
+  {
+   "term": "Displaced fracture",
+   "aliases": [
+    "displaced",
+    "displacement",
+    "angulated",
+    "angulation",
+    "comminuted",
+    "comminution"
+   ],
+   "plain": "The broken bone pieces have moved out of line or into several pieces. Often needs a cast, splint or surgery.",
+   "level": "urgent",
+   "area": "bone"
+  },
+  {
+   "term": "Diverticulitis",
+   "aliases": [
+    "diverticulitis"
+   ],
+   "plain": "Infected or inflamed bowel pouches. Usually treated with antibiotics.",
+   "level": "discuss",
+   "area": "abdomen"
+  },
+  {
+   "term": "Diverticulosis",
+   "aliases": [
+    "diverticulosis",
+    "diverticula",
+    "diverticulum"
+   ],
+   "plain": "Small pouches in the bowel wall. Very common and usually harmless.",
+   "level": "watch",
+   "area": "abdomen"
+  },
+  {
+   "term": "Emphysema",
+   "aliases": [
+    "emphysema",
+    "hyperinflation",
+    "hyperinflated",
+    "copd",
+    "bullae"
+   ],
+   "plain": "Damaged, over-stretched air sacs in the lungs, usually from smoking.",
+   "level": "discuss",
+   "area": "chest"
+  },
+  {
+   "term": "Enhancement",
+   "aliases": [
+    "enhancement",
+    "enhancing",
+    "enhances"
+   ],
+   "plain": "An area that lights up after contrast dye is given. It can mean inflammation, increased blood supply or a growth.",
+   "level": "discuss",
+   "area": "general"
+  },
+  {
+   "term": "Enlarged prostate",
+   "aliases": [
+    "prostatomegaly",
+    "enlarged prostate",
+    "bph",
+    "benign prostatic hyperplasia"
+   ],
+   "plain": "The prostate is larger than usual, common in older men.",
+   "level": "watch",
+   "area": "abdomen"
+  },
+  {
+   "term": "Fatty liver",
+   "aliases": [
+    "fatty liver",
+    "hepatic steatosis",
+    "steatosis",
+    "fatty infiltration",
+    "grade i fatty",
+    "grade 1 fatty",
+    "grade ii fatty",
+    "grade 2 fatty"
+   ],
+   "plain": "Extra fat in the liver. Very common; weight, alcohol and blood sugar control help.",
+   "level": "watch",
+   "area": "abdomen"
+  },
+  {
+   "term": "Fibroid",
+   "aliases": [
+    "fibroid",
+    "fibroids",
+    "leiomyoma",
+    "bulky uterus"
+   ],
+   "plain": "A non-cancerous growth in the womb. Very common.",
+   "level": "watch",
+   "area": "abdomen"
+  },
+  {
+   "term": "Fibrosis",
+   "aliases": [
+    "fibrosis",
+    "fibrotic",
+    "scarring",
+    "reticular",
+    "honeycombing"
+   ],
+   "plain": "Scarring of lung tissue.",
+   "level": "discuss",
+   "area": "chest"
+  },
+  {
+   "term": "Follow-up recommended",
+   "aliases": [
+    "follow-up recommended",
+    "follow up recommended",
+    "recommend follow-up",
+    "further evaluation",
+    "clinical correlation",
+    "correlate clinically",
+    "suggest correlation"
+   ],
+   "plain": "The radiologist suggests another test or a doctor's review to understand a finding better.",
+   "level": "discuss",
+   "area": "general"
+  },
+  {
+   "term": "Foreign body",
+   "aliases": [
+    "foreign body",
+    "radio-opaque foreign body",
+    "radiopaque foreign body"
+   ],
+   "plain": "An object inside the body that should not be there.",
+   "level": "discuss",
+   "area": "general"
+  },
+  {
+   "term": "Fracture",
+   "aliases": [
+    "fracture",
+    "fractures",
+    "fractured",
+    "break",
+    "broken"
+   ],
+   "plain": "A broken bone.",
+   "level": "discuss",
+   "area": "bone"
+  },
+  {
+   "term": "Free air",
+   "aliases": [
+    "free air",
+    "pneumoperitoneum",
+    "free gas",
+    "perforation",
+    "perforated"
+   ],
+   "plain": "Air outside the bowel inside the belly, which can mean a hole in the gut. This is an emergency.",
+   "level": "urgent",
+   "area": "abdomen"
+  },
+  {
+   "term": "Gallstones",
+   "aliases": [
+    "cholelithiasis",
+    "gallstone",
+    "gallstones",
+    "gall bladder calculi",
+    "gallbladder calculi",
+    "sludge"
+   ],
+   "plain": "Stones in the gallbladder. Many cause no symptoms.",
+   "level": "watch",
+   "area": "abdomen"
+  },
+  {
+   "term": "Granuloma",
+   "aliases": [
+    "granuloma",
+    "granulomas",
+    "calcified granuloma"
+   ],
+   "plain": "A tiny healed spot, usually from an old infection. Almost always harmless.",
+   "level": "normal",
+   "area": "chest"
+  },
+  {
+   "term": "Ground-glass opacity",
+   "aliases": [
+    "ground glass",
+    "ground-glass",
+    "ggo"
+   ],
+   "plain": "A hazy area in the lung. Can be infection, inflammation or early fluid.",
+   "level": "discuss",
+   "area": "chest"
+  },
+  {
+   "term": "Haemorrhage",
+   "aliases": [
+    "haemorrhage",
+    "hemorrhage",
+    "bleed",
+    "bleeding",
+    "haematoma",
+    "hematoma",
+    "subdural",
+    "extradural",
+    "epidural",
+    "subarachnoid",
+    "intracranial haemorrhage"
+   ],
+   "plain": "Bleeding. Inside the head this is an emergency.",
+   "level": "urgent",
+   "area": "brain"
+  },
+  {
+   "term": "Hairline fracture",
+   "aliases": [
+    "hairline",
+    "undisplaced",
+    "non-displaced",
+    "nondisplaced",
+    "stress fracture",
+    "buckle",
+    "torus",
+    "greenstick"
+   ],
+   "plain": "A small crack where the bone stays in line. Usually heals with rest or a cast.",
+   "level": "discuss",
+   "area": "bone"
+  },
+  {
+   "term": "Healing fracture",
+   "aliases": [
+    "healing fracture",
+    "callus",
+    "old fracture",
+    "healed fracture",
+    "united"
+   ],
+   "plain": "A fracture that is healing or has already healed.",
+   "level": "watch",
+   "area": "bone"
+  },
+  {
+   "term": "Hepatomegaly",
+   "aliases": [
+    "hepatomegaly",
+    "enlarged liver"
+   ],
+   "plain": "The liver is larger than usual.",
+   "level": "discuss",
+   "area": "abdomen"
+  },
+  {
+   "term": "Hernia",
+   "aliases": [
+    "hernia",
+    "herniation of bowel",
+    "inguinal hernia",
+    "umbilical hernia",
+    "hiatus hernia",
+    "hiatal hernia"
+   ],
+   "plain": "Tissue pushing through a weak spot in the muscle wall.",
+   "level": "watch",
+   "area": "abdomen"
+  },
+  {
+   "term": "Hilar prominence",
+   "aliases": [
+    "hilar prominence",
+    "prominent hila",
+    "hilar enlargement"
+   ],
+   "plain": "The area where the airways and vessels enter the lung looks larger. Has several causes.",
+   "level": "discuss",
+   "area": "chest"
+  },
+  {
+   "term": "Hydrocephalus",
+   "aliases": [
+    "hydrocephalus",
+    "ventriculomegaly",
+    "dilated ventricles"
+   ],
+   "plain": "Too much fluid in the brain's fluid spaces.",
+   "level": "urgent",
+   "area": "brain"
+  },
+  {
+   "term": "Hydronephrosis",
+   "aliases": [
+    "hydronephrosis",
+    "hydroureter",
+    "pelvicalyceal dilatation",
+    "dilated collecting system"
+   ],
+   "plain": "Swelling of a kidney because urine cannot drain properly.",
+   "level": "discuss",
+   "area": "abdomen"
+  },
+  {
+   "term": "Hyperintensity",
+   "aliases": [
+    "hyperintensity",
+    "hyperintensities",
+    "hyperintense",
+    "t2 bright"
+   ],
+   "plain": "A brighter spot on an MRI. Small ones in the brain are common with age and high blood pressure.",
+   "level": "discuss",
+   "area": "general"
+  },
+  {
+   "term": "Hypodensity",
+   "aliases": [
+    "hypodensity",
+    "hypodense",
+    "hypoattenuating",
+    "low attenuation"
+   ],
+   "plain": "A darker area on a CT scan than the tissue around it.",
+   "level": "discuss",
+   "area": "general"
+  },
+  {
+   "term": "Hypoechoic",
+   "aliases": [
+    "hypoechoic",
+    "hyperechoic",
+    "anechoic",
+    "isoechoic"
+   ],
+   "plain": "Ultrasound words for how bright an area looks compared with the tissue around it.",
+   "level": "watch",
+   "area": "general"
+  },
+  {
+   "term": "Incidental finding",
+   "aliases": [
+    "incidental",
+    "incidentaloma"
+   ],
+   "plain": "Something found by chance that is not related to why the scan was done. Often harmless, but may need a follow-up check.",
+   "level": "watch",
+   "area": "general"
+  },
+  {
+   "term": "Infarct",
+   "aliases": [
+    "infarct",
+    "infarction",
+    "ischaemia",
+    "ischemia",
+    "ischaemic",
+    "ischemic",
+    "stroke",
+    "cva"
+   ],
+   "plain": "An area of tissue damaged by a blocked blood supply (in the brain, a stroke). A new one is an emergency.",
+   "level": "urgent",
+   "area": "brain"
+  },
+  {
+   "term": "Inflammation",
+   "aliases": [
+    "inflammation",
+    "inflammatory",
+    "inflamed"
+   ],
+   "plain": "The body's reaction to injury or infection, causing swelling and irritation.",
+   "level": "discuss",
+   "area": "general"
+  },
+  {
+   "term": "Joint effusion",
+   "aliases": [
+    "joint effusion",
+    "knee effusion",
+    "fluid in the joint"
+   ],
+   "plain": "Extra fluid in a joint, from injury, arthritis or infection.",
+   "level": "discuss",
+   "area": "bone"
+  },
+  {
+   "term": "Kidney stone",
+   "aliases": [
+    "renal calculus",
+    "renal calculi",
+    "calculus",
+    "calculi",
+    "nephrolithiasis",
+    "urolithiasis",
+    "kidney stone",
+    "ureteric calculus",
+    "stone",
+    "stones"
+   ],
+   "plain": "A stone in the kidney or urinary tract. Small ones often pass on their own.",
+   "level": "discuss",
+   "area": "abdomen"
+  },
+  {
+   "term": "Lesion",
+   "aliases": [
+    "lesion",
+    "lesions"
+   ],
+   "plain": "A general word for an area that looks different from the tissue around it. It does not say what it is; many lesions are harmless.",
+   "level": "discuss",
+   "area": "general"
+  },
+  {
+   "term": "Lucency",
+   "aliases": [
+    "lucency",
+    "lucent",
+    "radiolucent"
+   ],
+   "plain": "A darker area on an X-ray, where something is less dense than expected.",
+   "level": "discuss",
+   "area": "general"
+  },
+  {
+   "term": "Lymphadenopathy",
+   "aliases": [
+    "lymphadenopathy",
+    "enlarged lymph nodes",
+    "enlarged lymph node",
+    "adenopathy"
+   ],
+   "plain": "Swollen lymph glands. Often from infection, but sometimes needs checking.",
+   "level": "discuss",
+   "area": "general"
+  },
+  {
+   "term": "Malignant",
+   "aliases": [
+    "malignant",
+    "malignancy",
+    "neoplasm",
+    "carcinoma",
+    "metastasis",
+    "metastases",
+    "metastatic"
+   ],
+   "plain": "Cancer, or signs that could be cancer. The radiologist uses this word carefully; your doctor will explain the next tests.",
+   "level": "urgent",
+   "area": "general"
+  },
+  {
+   "term": "Mass",
+   "aliases": [
+    "mass",
+    "masses",
+    "space occupying lesion",
+    "sol"
+   ],
+   "plain": "A lump or growth. It needs further tests to find out what it is.",
+   "level": "urgent",
+   "area": "general"
+  },
+  {
+   "term": "Midline shift",
+   "aliases": [
+    "midline shift",
+    "mass effect",
+    "herniation of the brain",
+    "effacement"
+   ],
+   "plain": "Pressure inside the skull is pushing brain tissue out of place. This is an emergency.",
+   "level": "urgent",
+   "area": "brain"
+  },
+  {
+   "term": "Nerve root compression",
+   "aliases": [
+    "nerve root compression",
+    "nerve root impingement",
+    "impingement",
+    "compressing the nerve",
+    "foraminal stenosis",
+    "foraminal narrowing"
+   ],
+   "plain": "A nerve leaving the spine is being pressed on. This can cause pain, numbness or weakness.",
+   "level": "discuss",
+   "area": "spine"
+  },
+  {
+   "term": "No acute findings",
+   "aliases": [
+    "no acute abnormality",
+    "no acute findings",
+    "no acute process",
+    "no acute disease",
+    "no acute osseous abnormality",
+    "no acute cardiopulmonary"
+   ],
+   "plain": "Nothing that needs urgent treatment was seen.",
+   "level": "normal",
+   "area": "general"
+  },
+  {
+   "term": "Nodule",
+   "aliases": [
+    "nodule",
+    "nodules",
+    "nodular"
+   ],
+   "plain": "A small round spot (usually under 3 cm). Most are harmless, but some need a follow-up scan to check they do not grow.",
+   "level": "discuss",
+   "area": "general"
+  },
+  {
+   "term": "Oedema",
+   "aliases": [
+    "oedema",
+    "edema",
+    "swelling"
+   ],
+   "plain": "Swelling caused by extra fluid in the tissue.",
+   "level": "discuss",
+   "area": "general"
+  },
+  {
+   "term": "Old infarct",
+   "aliases": [
+    "old infarct",
+    "chronic infarct",
+    "lacunar infarct",
+    "lacune",
+    "lacunes",
+    "gliosis"
+   ],
+   "plain": "Signs of an old, small stroke or scarring that has already healed.",
+   "level": "discuss",
+   "area": "brain"
+  },
+  {
+   "term": "Opacity",
+   "aliases": [
+    "opacity",
+    "opacities",
+    "opacification",
+    "density",
+    "densities"
+   ],
+   "plain": "A whiter (denser) area on the image. It is a description, not a diagnosis, and has many causes.",
+   "level": "discuss",
+   "area": "general"
+  },
+  {
+   "term": "Osteoarthritis",
+   "aliases": [
+    "osteoarthritis",
+    "osteoarthritic",
+    "oa",
+    "joint space narrowing",
+    "reduced joint space",
+    "osteophyte",
+    "osteophytes",
+    "subchondral sclerosis"
+   ],
+   "plain": "Wear of the joint's cartilage, causing stiffness and pain. Very common with age.",
+   "level": "watch",
+   "area": "bone"
+  },
+  {
+   "term": "Osteopenia",
+   "aliases": [
+    "osteopenia",
+    "osteopenic",
+    "reduced bone density"
+   ],
+   "plain": "Bones are thinner than average, a step before osteoporosis.",
+   "level": "watch",
+   "area": "bone"
+  },
+  {
+   "term": "Osteoporosis",
+   "aliases": [
+    "osteoporosis",
+    "osteoporotic"
+   ],
+   "plain": "Weak, thin bones that break more easily. Treatable.",
+   "level": "discuss",
+   "area": "bone"
+  },
+  {
+   "term": "Ovarian cyst",
+   "aliases": [
+    "ovarian cyst",
+    "follicular cyst",
+    "dominant follicle",
+    "polycystic ovaries",
+    "pcod",
+    "pcos"
+   ],
+   "plain": "A fluid sac on the ovary. Most are harmless and go away on their own.",
+   "level": "watch",
+   "area": "abdomen"
+  },
+  {
+   "term": "Pleural effusion",
+   "aliases": [
+    "pleural effusion",
+    "effusion",
+    "effusions",
+    "blunting of costophrenic angle",
+    "blunted costophrenic angle"
+   ],
+   "plain": "Fluid around the lung. Small amounts can be mild; larger amounts may need draining.",
+   "level": "discuss",
+   "area": "chest"
+  },
+  {
+   "term": "Pneumonia",
+   "aliases": [
+    "pneumonia",
+    "pneumonitis",
+    "chest infection",
+    "lower respiratory tract infection"
+   ],
+   "plain": "A lung infection.",
+   "level": "discuss",
+   "area": "chest"
+  },
+  {
+   "term": "Pneumothorax",
+   "aliases": [
+    "pneumothorax",
+    "collapsed lung"
+   ],
+   "plain": "Air leaked between the lung and chest wall, so the lung can collapse. Can be an emergency.",
+   "level": "urgent",
+   "area": "chest"
+  },
+  {
+   "term": "Pulmonary embolism",
+   "aliases": [
+    "pulmonary embolism",
+    "pulmonary embolus",
+    "pulmonary emboli",
+    "filling defect"
+   ],
+   "plain": "A blood clot in the lung's blood vessels. This is an emergency.",
+   "level": "urgent",
+   "area": "chest"
+  },
+  {
+   "term": "Pulmonary oedema",
+   "aliases": [
+    "pulmonary oedema",
+    "pulmonary edema",
+    "interstitial oedema",
+    "interstitial edema",
+    "vascular congestion",
+    "kerley b lines"
+   ],
+   "plain": "Fluid in the lungs, often because the heart is not pumping well.",
+   "level": "urgent",
+   "area": "chest"
+  },
+  {
+   "term": "Scoliosis",
+   "aliases": [
+    "scoliosis",
+    "scoliotic"
+   ],
+   "plain": "A sideways curve of the spine.",
+   "level": "watch",
+   "area": "spine"
+  },
+  {
+   "term": "Sinusitis",
+   "aliases": [
+    "sinusitis",
+    "mucosal thickening",
+    "air fluid level",
+    "air-fluid level"
+   ],
+   "plain": "Inflamed or blocked sinuses, often from a cold or allergy.",
+   "level": "watch",
+   "area": "brain"
+  },
+  {
+   "term": "Small vessel disease",
+   "aliases": [
+    "small vessel disease",
+    "small vessel ischaemic",
+    "small vessel ischemic",
+    "white matter changes",
+    "leukoaraiosis",
+    "microangiopathy"
+   ],
+   "plain": "Wear in the brain's tiny blood vessels, common with age, high blood pressure and diabetes.",
+   "level": "watch",
+   "area": "brain"
+  },
+  {
+   "term": "Soft tissue swelling",
+   "aliases": [
+    "soft tissue swelling",
+    "soft-tissue swelling"
+   ],
+   "plain": "Swelling of the skin and muscle around a bone, often from injury.",
+   "level": "watch",
+   "area": "bone"
+  },
+  {
+   "term": "Spinal stenosis",
+   "aliases": [
+    "spinal stenosis",
+    "canal stenosis",
+    "spinal canal narrowing",
+    "stenosis"
+   ],
+   "plain": "Narrowing of a space (here, around the spinal cord or nerves, or in a vessel).",
+   "level": "discuss",
+   "area": "spine"
+  },
+  {
+   "term": "Splenomegaly",
+   "aliases": [
+    "splenomegaly",
+    "enlarged spleen"
+   ],
+   "plain": "The spleen is larger than usual. Has many causes, including infections and blood conditions.",
+   "level": "discuss",
+   "area": "abdomen"
+  },
+  {
+   "term": "Spondylolisthesis",
+   "aliases": [
+    "spondylolisthesis",
+    "listhesis",
+    "anterolisthesis",
+    "retrolisthesis"
+   ],
+   "plain": "One vertebra has slipped forward or back over the one below.",
+   "level": "discuss",
+   "area": "spine"
+  },
+  {
+   "term": "Thrombosis",
+   "aliases": [
+    "thrombosis",
+    "thrombus",
+    "dvt",
+    "deep vein thrombosis",
+    "clot"
+   ],
+   "plain": "A blood clot in a vessel. Needs prompt treatment.",
+   "level": "urgent",
+   "area": "general"
+  },
+  {
+   "term": "Thyroid nodule",
+   "aliases": [
+    "thyroid nodule",
+    "tirads",
+    "ti-rads"
+   ],
+   "plain": "A lump in the thyroid. Most are harmless; the TI-RADS score guides whether a biopsy is needed.",
+   "level": "discuss",
+   "area": "neck"
+  },
+  {
+   "term": "Tuberculosis",
+   "aliases": [
+    "tuberculosis",
+    "tb",
+    "koch",
+    "cavitation",
+    "cavity",
+    "cavitary"
+   ],
+   "plain": "Signs that could fit tuberculosis or another infection that forms a hole in the lung. Needs tests and treatment.",
+   "level": "urgent",
+   "area": "chest"
+  },
+  {
+   "term": "Unremarkable",
+   "aliases": [
+    "unremarkable",
+    "within normal limits",
+    "normal study",
+    "no abnormality detected",
+    "no significant abnormality",
+    "nad"
+   ],
+   "plain": "Looks normal. Nothing of concern was seen in that area.",
+   "level": "normal",
+   "area": "general"
+  }
+ ]
+}

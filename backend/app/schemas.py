@@ -80,7 +80,18 @@ class XrayFinding(BaseModel):
     about: str
 
 
+class XrayBox(BaseModel):
+    label: str
+    score: float
+    x: float
+    y: float
+    w: float
+    h: float
+
+
 class XrayOut(BaseModel):
+    body_part: Literal["chest", "dental", "bone"] = "chest"
     model: str
     findings: list[XrayFinding]
+    boxes: list[XrayBox] = []
     disclaimer: str

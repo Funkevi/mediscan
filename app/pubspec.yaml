@@ -66,6 +66,11 @@ flutter:
   assets:
     - assets/reference_ranges.json
     - assets/medicines.json
+    - assets/radiology_terms.json
+  fonts:
+    - family: Jakarta
+      fonts:
+        - asset: assets/fonts/PlusJakartaSans.ttf
 
   # To add assets to your application, add an assets section, like this:
   # assets:

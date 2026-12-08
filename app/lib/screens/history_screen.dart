@@ -26,6 +26,44 @@ class HistoryScreen extends StatelessWidget {
                 label: const Text('Upload a report'),
               ),
             )
+          : isWide(context)
+          ? ListView(
+              padding: const EdgeInsets.fromLTRB(40, 8, 40, 40),
+              children: [
+                Constrained(
+                  maxWidth: 1240,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(left: 4, bottom: 12),
+                        child: Text(
+                          '${reports.length} saved report${reports.length == 1 ? '' : 's'}',
+                          style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                        ),
+                      ),
+                      LayoutBuilder(
+                        builder: (context, c) {
+                          final cols = c.maxWidth > 1100 ? 3 : 2;
+                          final w = (c.maxWidth - (cols - 1) * 14) / cols;
+                          return Wrap(
+                            spacing: 14,
+                            runSpacing: 14,
+                            children: [
+                              for (final r in reports)
+                                SizedBox(
+                                  width: w,
+                                  child: _ReportCard(report: r),
+                                ),
+                            ],
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            )
           : ListView.separated(
               padding: const EdgeInsets.fromLTRB(20, 4, 20, 120),
               itemCount: reports.length + 1,
@@ -35,8 +73,10 @@ class HistoryScreen extends StatelessWidget {
                   return Constrained(
                     child: Padding(
                       padding: const EdgeInsets.only(left: 4, bottom: 2),
-                      child: Text('${reports.length} saved report${reports.length == 1 ? '' : 's'}',
-                          style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                      child: Text(
+                        '${reports.length} saved report${reports.length == 1 ? '' : 's'}',
+                        style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                      ),
                     ),
                   );
                 }
@@ -65,7 +105,10 @@ class _ReportCard extends StatelessWidget {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
         decoration: BoxDecoration(color: st.bg, borderRadius: BorderRadius.circular(20)),
-        child: Text('$n $label', style: TextStyle(color: st.fg, fontSize: 12, fontWeight: FontWeight.w700)),
+        child: Text(
+          '$n $label',
+          style: TextStyle(color: st.fg, fontSize: 12, fontWeight: FontWeight.w700),
+        ),
       );
     }
 
@@ -75,34 +118,56 @@ class _ReportCard extends StatelessWidget {
         onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ResultScreen(report: report))),
         child: Padding(
           padding: const EdgeInsets.all(14),
-          child: Row(children: [
-            Container(
-              width: 56,
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              decoration: BoxDecoration(color: cs.primaryContainer.withValues(alpha: 0.7), borderRadius: BorderRadius.circular(14)),
-              child: Column(children: [
-                Text('${report.takenAt.day}', style: tt.titleLarge?.copyWith(color: cs.onPrimaryContainer, height: 1.1)),
-                Text(months[report.takenAt.month - 1],
-                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: cs.onPrimaryContainer)),
-                Text('${report.takenAt.year}', style: TextStyle(fontSize: 10, color: cs.onPrimaryContainer.withValues(alpha: 0.8))),
-              ]),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(report.title, style: tt.titleMedium, maxLines: 1, overflow: TextOverflow.ellipsis),
-                const SizedBox(height: 2),
-                Text('${report.results.length} tests', style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
-                const SizedBox(height: 8),
-                Wrap(spacing: 6, runSpacing: 6, children: [
-                  if (normal > 0) pill(ResultStatus.normal, normal, 'normal'),
-                  if (high > 0) pill(ResultStatus.high, high, 'high'),
-                  if (low > 0) pill(ResultStatus.low, low, 'low'),
-                ]),
-              ]),
-            ),
-            Icon(Icons.chevron_right_rounded, color: cs.outline),
-          ]),
+          child: Row(
+            children: [
+              Container(
+                width: 56,
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                decoration: BoxDecoration(
+                  color: cs.primaryContainer.withValues(alpha: 0.7),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Column(
+                  children: [
+                    Text(
+                      '${report.takenAt.day}',
+                      style: tt.titleLarge?.copyWith(color: cs.onPrimaryContainer, height: 1.1),
+                    ),
+                    Text(
+                      months[report.takenAt.month - 1],
+                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: cs.onPrimaryContainer),
+                    ),
+                    Text(
+                      '${report.takenAt.year}',
+                      style: TextStyle(fontSize: 10, color: cs.onPrimaryContainer.withValues(alpha: 0.8)),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(report.title, style: tt.titleMedium, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    const SizedBox(height: 2),
+                    Text('${report.results.length} tests', style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        if (normal > 0) pill(ResultStatus.normal, normal, 'normal'),
+                        if (high > 0) pill(ResultStatus.high, high, 'high'),
+                        if (low > 0) pill(ResultStatus.low, low, 'low'),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right_rounded, color: cs.outline),
+            ],
+          ),
         ),
       ),
     );

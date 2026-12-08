@@ -156,14 +156,19 @@ def _predict(img: Image.Image) -> list[tuple[str, float]]:
     return [(k, float(p)) for k, p in zip(model.pathologies, out)]
 
 
-def analyse(data: bytes) -> list[Finding]:
-    """Score one chest X-ray image. Returns findings, most likely first."""
+def open_image(data: bytes) -> Image.Image:
     try:
         img = Image.open(io.BytesIO(data))
         img = ImageOps.exif_transpose(img)
         img.load()
     except Exception as exc:
         raise ValueError("The file is not a readable image") from exc
+    return img
+
+
+def analyse(data: bytes | Image.Image) -> list[Finding]:
+    """Score one chest X-ray image. Returns findings, most likely first."""
+    img = data if isinstance(data, Image.Image) else open_image(data)
     check_looks_like_xray(img)
 
     findings = []

@@ -8,7 +8,9 @@ import '../models/models.dart';
 import '../services/document_reader.dart';
 import '../services/ocr/ocr_service.dart';
 import '../widgets/app_scope.dart';
+import '../main.dart' show brandGradient;
 import 'result_screen.dart';
+import 'scan_report_screen.dart';
 import 'xray_screen.dart';
 
 class ScanScreen extends StatefulWidget {
@@ -145,6 +147,12 @@ class _ScanScreenState extends State<ScanScreen> {
     if (saved == true) widget.onSaved();
   }
 
+  void _openScanReport() =>
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ScanReportScreen()));
+
+  void _openXray() => Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => XrayScreen(onOpenSettings: widget.onOpenSettings, onExplainReport: _openScanReport)));
+
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
@@ -153,22 +161,20 @@ class _ScanScreenState extends State<ScanScreen> {
     final canCamera = _picker.supportsImageSource(ImageSource.camera);
     final latest = state.reports.isEmpty ? null : state.reports.first;
 
-    return Scaffold(
-      body: SafeArea(
-        child: ListView(padding: const EdgeInsets.fromLTRB(20, 16, 20, 120), children: [
-          Constrained(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              _Header(),
-              const SizedBox(height: 20),
-              _UploadCard(
-                busy: _busy,
-                stage: _stage,
-                preview: _preview,
-                fileName: _fileName,
-                canCamera: canCamera,
-                onUpload: _upload,
-                onCamera: _camera,
-                onPaste: _pasteText,
+    final wide = MediaQuery.sizeOf(context).width >= 1000;
+    final left = <Widget>[
+              FadeSlideIn(
+                delayMs: 80,
+                child: _UploadCard(
+                  busy: _busy,
+                  stage: _stage,
+                  preview: _preview,
+                  fileName: _fileName,
+                  canCamera: canCamera,
+                  onUpload: _upload,
+                  onCamera: _camera,
+                  onPaste: _pasteText,
+                ),
               ),
               if (_error != null) ...[
                 const SizedBox(height: 12),
@@ -182,38 +188,61 @@ class _ScanScreenState extends State<ScanScreen> {
                   ]),
                 ),
               ],
-              const SizedBox(height: 14),
-              Row(children: [
-                Expanded(
-                  child: _QuickAction(
+    ];
+    final right = <Widget>[
+              if (!wide) const SizedBox(height: 24),
+              const FadeSlideIn(delayMs: 160, child: SectionTitle('More tools')),
+              FadeSlideIn(
+                delayMs: 200,
+                child: _QuickGrid(children: [
+                  _QuickAction(
                     icon: Icons.medical_information_rounded,
                     color: const Color(0xFF2563EB),
-                    title: 'Chest X-ray',
-                    subtitle: 'Screen for 18 findings',
-                    onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                        builder: (_) => XrayScreen(onOpenSettings: widget.onOpenSettings))),
+                    title: 'X-ray check',
+                    subtitle: 'Chest, teeth and bones',
+                    onTap: _openXray,
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _QuickAction(
-                    icon: Icons.medication_rounded,
+                  _QuickAction(
+                    icon: Icons.article_rounded,
                     color: const Color(0xFF7C3AED),
+                    title: 'Scan report',
+                    subtitle: 'CT, MRI, ultrasound explained',
+                    onTap: _openScanReport,
+                  ),
+                  _QuickAction(
+                    icon: Icons.medication_rounded,
+                    color: const Color(0xFFDB2777),
                     title: 'Medicines',
                     subtitle: 'Uses, side effects',
                     onTap: widget.onOpenMedicines,
                   ),
-                ),
-              ]),
+                ]),
+              ),
               if (latest != null) ...[
                 const SizedBox(height: 24),
                 SectionTitle('Your latest report',
                     trailing: TextButton(onPressed: widget.onOpenHistory, child: const Text('See all'))),
-                _LatestCard(report: latest),
+                FadeSlideIn(delayMs: 240, child: _LatestCard(report: latest)),
               ],
               const SizedBox(height: 24),
-              const SectionTitle('How it works'),
-              const _HowItWorks(),
+              const FadeSlideIn(delayMs: 260, child: SectionTitle('How it works')),
+              const FadeSlideIn(delayMs: 300, child: _HowItWorks()),
+    ];
+    return Scaffold(
+      body: SafeArea(
+        child: ListView(padding: EdgeInsets.fromLTRB(wide ? 40 : 20, wide ? 32 : 16, wide ? 40 : 20, wide ? 40 : 120), children: [
+          Constrained(
+            maxWidth: wide ? 1240 : 760,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              FadeSlideIn(child: _Header(wide: wide)),
+              SizedBox(height: wide ? 28 : 20),
+              if (wide)
+                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Expanded(flex: 11, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: left)),
+                  const SizedBox(width: 28),
+                  Expanded(flex: 10, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: right)),
+                ])
+              else ...[...left, ...right],
               const SizedBox(height: 20),
               Row(children: [
                 Icon(Icons.memory_rounded, size: 16, color: cs.primary),
@@ -231,30 +260,88 @@ class _ScanScreenState extends State<ScanScreen> {
 }
 
 class _Header extends StatelessWidget {
+  final bool wide;
+  const _Header({this.wide = false});
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final hour = DateTime.now().hour;
     final greeting = hour < 12 ? 'Good morning' : (hour < 17 ? 'Good afternoon' : 'Good evening');
-    return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Expanded(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(greeting, style: tt.bodyLarge?.copyWith(color: cs.onSurfaceVariant)),
-          const SizedBox(height: 2),
-          Text('Understand your lab report', style: tt.headlineSmall),
-        ]),
-      ),
-      Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(color: cs.primaryContainer, borderRadius: BorderRadius.circular(20)),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(Icons.lock_rounded, size: 14, color: cs.onPrimaryContainer),
-          const SizedBox(width: 4),
-          Text('Private', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: cs.onPrimaryContainer)),
-        ]),
-      ),
+    final state = AppScope.of(context);
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [
+        Expanded(child: Text(greeting, style: tt.titleSmall?.copyWith(color: cs.onSurfaceVariant))),
+        GlassCard(
+          radius: 22,
+          child: IconButton(
+            tooltip: dark ? 'Switch to light mode' : 'Switch to dark mode',
+            onPressed: () => state.setThemeMode(dark ? ThemeMode.light : ThemeMode.dark),
+            icon: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 300),
+              transitionBuilder: (c, a) => RotationTransition(turns: a, child: FadeTransition(opacity: a, child: c)),
+              child: Icon(dark ? Icons.light_mode_rounded : Icons.dark_mode_rounded, key: ValueKey(dark)),
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        GlassCard(
+          radius: 22,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(Icons.lock_rounded, size: 16, color: cs.primary),
+            const SizedBox(width: 6),
+            Text('Private', style: tt.labelLarge?.copyWith(color: cs.primary)),
+          ]),
+        ),
+      ]),
+      const SizedBox(height: 6),
+      if (wide)
+        Text.rich(
+          TextSpan(children: [
+            const TextSpan(text: 'Understand your '),
+            WidgetSpan(
+              alignment: PlaceholderAlignment.baseline,
+              baseline: TextBaseline.alphabetic,
+              child: ShaderMask(
+                blendMode: BlendMode.srcIn,
+                shaderCallback: (r) => brandGradient.createShader(r),
+                child: Text('health reports', style: tt.displaySmall),
+              ),
+            ),
+          ]),
+          style: tt.displaySmall,
+        )
+      else ...[
+        Text('Understand your', style: tt.headlineMedium),
+        ShaderMask(
+          blendMode: BlendMode.srcIn,
+          shaderCallback: (r) => brandGradient.createShader(r),
+          child: Text('health reports', style: tt.headlineMedium),
+        ),
+      ],
+      if (wide) ...[
+        const SizedBox(height: 6),
+        Text('Lab results, X-rays, scan reports and medicines, explained in plain words. Private and offline.',
+            style: tt.bodyLarge?.copyWith(color: cs.onSurfaceVariant)),
+      ],
     ]);
+  }
+}
+
+class _QuickGrid extends StatelessWidget {
+  final List<Widget> children;
+  const _QuickGrid({required this.children});
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(builder: (context, c) {
+      final cols = c.maxWidth >= 440 ? children.length : 2;
+      final w = (c.maxWidth - (cols - 1) * 12) / cols;
+      return Wrap(spacing: 12, runSpacing: 12, children: [for (final x in children) SizedBox(width: w, child: x)]);
+    });
   }
 }
 
@@ -281,15 +368,21 @@ class _UploadCard extends StatelessWidget {
     final dark = Theme.of(context).brightness == Brightness.dark;
 
     return GlassCard(
-      radius: 26,
-      color: (dark ? const Color(0xFF0F766E) : const Color(0xFF0D7A72)).withValues(alpha: dark ? 0.45 : 0.80),
+      radius: 28,
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          for (final c in brandGradient.colors) c.withValues(alpha: dark ? 0.62 : 0.92),
+        ],
+      ),
       padding: const EdgeInsets.all(20),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         InkWell(
           onTap: busy ? null : onUpload,
           borderRadius: BorderRadius.circular(18),
           child: Container(
-            height: 200,
+            height: MediaQuery.sizeOf(context).width >= 1000 ? 300 : 200,
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.10),
               borderRadius: BorderRadius.circular(18),
@@ -330,9 +423,13 @@ class _UploadCard extends StatelessWidget {
           Expanded(
             child: FilledButton.icon(
               onPressed: busy ? null : onUpload,
-              style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: const Color(0xFF0F766E)),
+              style: FilledButton.styleFrom(
+                backgroundColor: Colors.white,
+                foregroundColor: const Color(0xFF3730A3),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+              ),
               icon: const Icon(Icons.folder_open_rounded),
-              label: const Text('Upload file'),
+              label: const Text('Upload file', maxLines: 1, softWrap: false),
             ),
           ),
           if (canCamera) ...[
@@ -341,11 +438,12 @@ class _UploadCard extends StatelessWidget {
               child: OutlinedButton.icon(
                 onPressed: busy ? null : onCamera,
                 style: OutlinedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
                   foregroundColor: Colors.white,
                   side: BorderSide(color: Colors.white.withValues(alpha: 0.6)),
                 ),
                 icon: const Icon(Icons.photo_camera_rounded),
-                label: const Text('Take photo'),
+                label: const Text('Take photo', maxLines: 1, softWrap: false),
               ),
             ),
           ],

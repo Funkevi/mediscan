@@ -5,6 +5,7 @@ import 'medicines_screen.dart';
 import 'scan_screen.dart';
 import 'settings_screen.dart';
 import 'trends_screen.dart';
+import '../main.dart' show brandGradient;
 import '../widgets/app_scope.dart';
 
 /// Bottom navigation on phones, a side rail on tablets, desktop and web.
@@ -60,7 +61,7 @@ class _HomeShellState extends State<HomeShell> {
                 Container(
                   width: 44, height: 44,
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(colors: [Color(0xFF0F766E), Color(0xFF0E7490)]),
+                    gradient: brandGradient,
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: const Icon(Icons.monitor_heart_rounded, color: Colors.white),
@@ -81,7 +82,7 @@ class _HomeShellState extends State<HomeShell> {
     return Scaffold(
       extendBody: true,
       body: body,
-      bottomNavigationBar: GlassBar(child: NavigationBar(
+      bottomNavigationBar: GlassBar(floating: true, child: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: _go,
         destinations: [
