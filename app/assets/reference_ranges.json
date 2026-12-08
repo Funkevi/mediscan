@@ -17,21 +17,21 @@
     },
     {
       "key": "rbc", "name": "Red blood cells", "unit": "×10⁶/µL", "low": 4.2, "high": 5.9,
-      "aliases": ["red blood cell count", "red blood cells", "rbc count", "total rbc", "rbc"],
+      "aliases": ["red blood cell count", "red blood cells", "red cell count", "erythrocyte count", "erythrocytes", "total rbc count", "rbc count", "total rbc", "rcc", "rbc"],
       "about": "How many red blood cells are in a small amount of blood.",
       "lowText": "A low red cell count is a sign of anaemia.",
       "highText": "A high red cell count can come from dehydration or the body making extra red cells."
     },
     {
       "key": "wbc", "name": "White blood cells", "unit": "×10³/µL", "low": 4.0, "high": 11.0,
-      "aliases": ["total leucocyte count", "total leukocyte count", "white blood cell count", "white blood cells", "wbc count", "tlc", "wbc"],
+      "aliases": ["total leucocyte count", "total leukocyte count", "white blood cell count", "white blood cells", "white cell count", "leucocyte count", "leukocyte count", "total wbc count", "wbc count", "tlc", "wcc", "wbc"],
       "about": "Cells of your immune system that fight infection.",
       "lowText": "A low white count can follow viral infections or some medicines and may make infections more likely.",
       "highText": "A high white count usually means the body is fighting an infection or inflammation."
     },
     {
       "key": "platelets", "name": "Platelets", "unit": "×10³/µL", "low": 150.0, "high": 450.0,
-      "aliases": ["platelet count", "platelets", "plt"],
+      "aliases": ["platelet count", "platelets", "thrombocytes", "plt"],
       "about": "Small blood cells that help blood clot.",
       "lowText": "Low platelets can cause easy bruising or bleeding. Viral fevers such as dengue often lower them.",
       "highText": "High platelets can happen after infection, inflammation or with low iron."
@@ -168,6 +168,237 @@
       "about": "A mineral for bones, nerves and muscles.",
       "lowText": "Low calcium can cause cramps and tingling.",
       "highText": "High calcium can cause thirst, constipation and kidney stones."
+    },
+    {
+      "key": "mch", "name": "MCH", "unit": "pg", "low": 27.0, "high": 33.0,
+      "aliases": ["mean corpuscular haemoglobin", "mean corpuscular hemoglobin", "mch"],
+      "about": "The average amount of haemoglobin inside each red blood cell.",
+      "lowText": "Low MCH means red cells carry less haemoglobin than usual, most often from low iron.",
+      "highText": "High MCH usually goes with large red cells, which can happen with low B12 or folate."
+    },
+    {
+      "key": "mchc", "name": "MCHC", "unit": "g/dL", "low": 32.0, "high": 36.0,
+      "aliases": ["mean corpuscular haemoglobin concentration", "mean corpuscular hemoglobin concentration", "mchc"],
+      "about": "How concentrated the haemoglobin is inside red blood cells.",
+      "lowText": "Low MCHC (pale red cells) is commonly seen with iron deficiency.",
+      "highText": "High MCHC is uncommon; it can occur with some inherited red cell conditions or a sample problem."
+    },
+    {
+      "key": "rdw", "name": "RDW", "unit": "%", "low": 11.5, "high": 14.5,
+      "aliases": ["red cell distribution width", "rdw-cv", "rdw cv", "rdw"],
+      "about": "How much your red blood cells vary in size.",
+      "lowText": "A low RDW is not usually a concern.",
+      "highText": "High RDW means red cells vary a lot in size, which can be an early sign of iron, B12 or folate deficiency."
+    },
+    {
+      "key": "mpv", "name": "MPV", "unit": "fL", "low": 7.5, "high": 11.5,
+      "aliases": ["mean platelet volume", "mpv"],
+      "about": "The average size of your platelets.",
+      "lowText": "Small platelets can be seen with some bone-marrow conditions; read it alongside the platelet count.",
+      "highText": "Larger platelets are often younger ones, seen when the body is making platelets quickly."
+    },
+    {
+      "key": "neutrophils", "name": "Neutrophils", "unit": "%", "low": 40.0, "high": 75.0,
+      "aliases": ["neutrophils", "neutrophil", "polymorphs", "segmented neutrophils", "neut"],
+      "about": "The share of white cells that are neutrophils, the first responders to bacterial infection.",
+      "lowText": "A low neutrophil share can follow viral infections, some medicines or bone-marrow problems.",
+      "highText": "A high neutrophil share is common with bacterial infection, stress, steroids or inflammation."
+    },
+    {
+      "key": "lymphocytes", "name": "Lymphocytes", "unit": "%", "low": 20.0, "high": 45.0,
+      "aliases": ["lymphocytes", "lymphocyte", "lymph"],
+      "about": "The share of white cells that are lymphocytes, which fight viruses and make antibodies.",
+      "lowText": "A low lymphocyte share can happen with stress, steroids or some infections.",
+      "highText": "A high lymphocyte share is common with viral infections and some blood conditions."
+    },
+    {
+      "key": "monocytes", "name": "Monocytes", "unit": "%", "low": 2.0, "high": 10.0,
+      "aliases": ["monocytes", "monocyte", "mono"],
+      "about": "The share of white cells that are monocytes, which clean up germs and damaged cells.",
+      "lowText": "A low monocyte share is rarely significant on its own.",
+      "highText": "A high monocyte share can be seen during recovery from infection or with chronic inflammation."
+    },
+    {
+      "key": "eosinophils", "name": "Eosinophils", "unit": "%", "low": 1.0, "high": 6.0,
+      "aliases": ["eosinophils", "eosinophil", "eos"],
+      "about": "The share of white cells that are eosinophils, involved in allergies and parasites.",
+      "lowText": "A low eosinophil share is usually not a concern.",
+      "highText": "A high eosinophil share is common with allergies, asthma, eczema or parasitic infection."
+    },
+    {
+      "key": "basophils", "name": "Basophils", "unit": "%", "low": 0.0, "high": 2.0,
+      "aliases": ["basophils", "basophil", "baso"],
+      "about": "The share of white cells that are basophils, involved in allergic reactions.",
+      "lowText": "A low basophil share is not usually a concern.",
+      "highText": "A high basophil share is uncommon and can be seen with allergies or some blood conditions."
+    },
+    {
+      "key": "esr", "name": "ESR", "unit": "mm/hr", "low": null, "high": 20.0,
+      "aliases": ["erythrocyte sedimentation rate", "esr"],
+      "about": "How fast red cells settle in a tube; a general marker of inflammation.",
+      "lowText": "",
+      "highText": "A raised ESR suggests inflammation or infection somewhere in the body. It is not specific, so doctors read it with other tests."
+    },
+    {
+      "key": "urea_serum", "name": "Urea", "unit": "mg/dL", "low": 15.0, "high": 45.0,
+      "aliases": ["blood urea", "serum urea", "urea"],
+      "about": "A waste product made when protein is broken down, cleared by the kidneys.",
+      "lowText": "Low urea can happen with a low-protein diet or liver problems.",
+      "highText": "High urea can mean dehydration, a high-protein diet, bleeding in the gut or reduced kidney function."
+    },
+    {
+      "key": "egfr", "name": "eGFR", "unit": "mL/min/1.73m²", "low": 60.0, "high": null,
+      "aliases": ["estimated glomerular filtration rate", "egfr"],
+      "about": "An estimate of how well your kidneys filter blood.",
+      "lowText": "A low eGFR means the kidneys are filtering less well than usual. A value under 60 for three months or more is called chronic kidney disease.",
+      "highText": ""
+    },
+    {
+      "key": "bilirubin_total", "name": "Bilirubin (total)", "unit": "mg/dL", "low": 0.2, "high": 1.2,
+      "aliases": ["total bilirubin", "bilirubin total", "serum bilirubin", "bilirubin"],
+      "about": "A yellow pigment made when old red cells are broken down, cleared by the liver.",
+      "lowText": "Low bilirubin is not a concern.",
+      "highText": "High bilirubin can cause yellow skin or eyes (jaundice). Causes include liver problems, blocked bile ducts, red cell breakdown or Gilbert's syndrome."
+    },
+    {
+      "key": "bilirubin_direct", "name": "Bilirubin (direct)", "unit": "mg/dL", "low": 0.0, "high": 0.3,
+      "aliases": ["direct bilirubin", "bilirubin direct", "conjugated bilirubin"],
+      "about": "The part of bilirubin already processed by the liver.",
+      "lowText": "",
+      "highText": "High direct bilirubin points to the liver or bile ducts, for example hepatitis or a blockage."
+    },
+    {
+      "key": "alp", "name": "Alkaline phosphatase", "unit": "U/L", "low": 44.0, "high": 147.0,
+      "aliases": ["alkaline phosphatase", "alk phos", "alp"],
+      "about": "An enzyme from the liver, bile ducts and bones.",
+      "lowText": "Low ALP is uncommon; it can be seen with low zinc or magnesium.",
+      "highText": "High ALP can come from the bile ducts, liver or bones. It is normally higher in growing children and in pregnancy."
+    },
+    {
+      "key": "ggt", "name": "GGT", "unit": "U/L", "low": 8.0, "high": 61.0,
+      "aliases": ["gamma glutamyl transferase", "gamma-glutamyl transferase", "gamma gt", "ggtp", "ggt"],
+      "about": "A liver enzyme that rises with bile duct problems and alcohol use.",
+      "lowText": "",
+      "highText": "High GGT can be caused by alcohol, some medicines, fatty liver or bile duct problems."
+    },
+    {
+      "key": "albumin", "name": "Albumin", "unit": "g/dL", "low": 3.5, "high": 5.0,
+      "aliases": ["serum albumin", "albumin"],
+      "about": "The main protein in blood, made by the liver.",
+      "lowText": "Low albumin can be seen with liver disease, kidney protein loss, poor nutrition or illness.",
+      "highText": "High albumin usually means dehydration."
+    },
+    {
+      "key": "total_protein", "name": "Total protein", "unit": "g/dL", "low": 6.0, "high": 8.3,
+      "aliases": ["total protein", "serum protein", "protein total"],
+      "about": "All the proteins in your blood, mainly albumin and globulins.",
+      "lowText": "Low total protein can come from liver or kidney problems or poor nutrition.",
+      "highText": "High total protein can mean dehydration or long-term inflammation."
+    },
+    {
+      "key": "free_t4", "name": "Free T4", "unit": "ng/dL", "low": 0.8, "high": 1.8,
+      "aliases": ["free thyroxine", "free t4", "ft4"],
+      "about": "The active, unbound form of the main thyroid hormone.",
+      "lowText": "Low free T4 with a high TSH suggests an underactive thyroid.",
+      "highText": "High free T4 with a low TSH suggests an overactive thyroid."
+    },
+    {
+      "key": "free_t3", "name": "Free T3", "unit": "pg/mL", "low": 2.3, "high": 4.2,
+      "aliases": ["free triiodothyronine", "free t3", "ft3"],
+      "about": "The active, unbound form of the T3 thyroid hormone.",
+      "lowText": "Low free T3 can be seen with an underactive thyroid or during illness.",
+      "highText": "High free T3 suggests an overactive thyroid."
+    },
+    {
+      "key": "t3_total", "name": "T3 (total)", "unit": "ng/dL", "low": 80.0, "high": 200.0,
+      "aliases": ["total triiodothyronine", "triiodothyronine", "total t3", "t3"],
+      "about": "Total T3 thyroid hormone in the blood.",
+      "lowText": "Low T3 can happen with an underactive thyroid or during illness.",
+      "highText": "High T3 can mean an overactive thyroid."
+    },
+    {
+      "key": "t4_total", "name": "T4 (total)", "unit": "µg/dL", "low": 5.0, "high": 12.0,
+      "aliases": ["total thyroxine", "thyroxine", "total t4", "t4"],
+      "about": "Total thyroxine, the main hormone made by the thyroid.",
+      "lowText": "Low T4 can mean an underactive thyroid.",
+      "highText": "High T4 can mean an overactive thyroid, or be raised by pregnancy or the pill."
+    },
+    {
+      "key": "chloride", "name": "Chloride", "unit": "mmol/L", "low": 98.0, "high": 107.0,
+      "aliases": ["serum chloride", "chloride", "cl-"],
+      "about": "A salt that helps balance fluids and acidity in the body.",
+      "lowText": "Low chloride can follow vomiting or some diuretics.",
+      "highText": "High chloride can come with dehydration or some kidney problems."
+    },
+    {
+      "key": "bicarbonate", "name": "Bicarbonate", "unit": "mmol/L", "low": 22.0, "high": 29.0,
+      "aliases": ["bicarbonate", "total co2", "hco3"],
+      "about": "A measure of the body's acid-base balance.",
+      "lowText": "Low bicarbonate means the blood is more acidic than usual, for example with kidney problems or diarrhoea.",
+      "highText": "High bicarbonate can follow vomiting or some diuretics."
+    },
+    {
+      "key": "magnesium", "name": "Magnesium", "unit": "mg/dL", "low": 1.7, "high": 2.2,
+      "aliases": ["serum magnesium", "magnesium"],
+      "about": "A mineral needed by muscles, nerves and the heart.",
+      "lowText": "Low magnesium can cause cramps and palpitations; causes include diuretics, alcohol and gut losses.",
+      "highText": "High magnesium is uncommon and usually linked to kidney problems or supplements."
+    },
+    {
+      "key": "phosphorus", "name": "Phosphorus", "unit": "mg/dL", "low": 2.5, "high": 4.5,
+      "aliases": ["inorganic phosphorus", "serum phosphorus", "phosphorus", "phosphate"],
+      "about": "A mineral that works with calcium to build bones.",
+      "lowText": "Low phosphorus can come with poor nutrition, vitamin D lack or some hormone problems.",
+      "highText": "High phosphorus is most often seen with reduced kidney function."
+    },
+    {
+      "key": "iron", "name": "Iron", "unit": "µg/dL", "low": 60.0, "high": 170.0,
+      "aliases": ["serum iron", "iron"],
+      "about": "The amount of iron circulating in your blood.",
+      "lowText": "Low iron is common and can lead to anaemia; ferritin shows your iron stores.",
+      "highText": "High iron can come from supplements or iron overload conditions."
+    },
+    {
+      "key": "tibc", "name": "TIBC", "unit": "µg/dL", "low": 240.0, "high": 450.0,
+      "aliases": ["total iron binding capacity", "tibc"],
+      "about": "How much iron your blood proteins can carry.",
+      "lowText": "Low TIBC can be seen with inflammation or iron overload.",
+      "highText": "High TIBC usually means the body is short of iron."
+    },
+    {
+      "key": "folate", "name": "Folate", "unit": "ng/mL", "low": 2.7, "high": 17.0,
+      "aliases": ["folic acid", "serum folate", "folate"],
+      "about": "A B vitamin needed to make red blood cells.",
+      "lowText": "Low folate can cause anaemia with large red cells; it matters especially before and during pregnancy.",
+      "highText": "High folate is usually from supplements and is rarely a concern."
+    },
+    {
+      "key": "crp", "name": "CRP", "unit": "mg/L", "low": null, "high": 5.0,
+      "aliases": ["c-reactive protein", "c reactive protein", "hs-crp", "hscrp", "crp"],
+      "about": "A protein the liver makes when there is inflammation.",
+      "lowText": "",
+      "highText": "A raised CRP points to inflammation or infection. Very high values usually mean a significant infection."
+    },
+    {
+      "key": "vldl", "name": "VLDL cholesterol", "unit": "mg/dL", "low": null, "high": 30.0,
+      "aliases": ["vldl cholesterol", "vldl"],
+      "about": "Cholesterol carried by particles that also carry triglycerides.",
+      "lowText": "",
+      "highText": "High VLDL usually goes with high triglycerides."
+    },
+    {
+      "key": "glucose_pp", "name": "Glucose (after meal)", "unit": "mg/dL", "low": null, "high": 140.0,
+      "aliases": ["post prandial blood sugar", "postprandial blood sugar", "post prandial glucose", "postprandial glucose", "glucose pp", "ppbs", "plasma glucose pp"],
+      "about": "Blood sugar measured about two hours after a meal.",
+      "lowText": "Low values after a meal are uncommon; if you felt shaky or faint, mention it.",
+      "highText": "High after-meal sugar can be a sign of prediabetes or diabetes."
+    },
+    {
+      "key": "glucose_random", "name": "Glucose (random)", "unit": "mg/dL", "low": 70.0, "high": 140.0,
+      "aliases": ["random blood sugar", "random blood glucose", "random plasma glucose", "rbs"],
+      "about": "Blood sugar measured at any time of day.",
+      "lowText": "Low blood sugar can cause shakiness, sweating and confusion.",
+      "highText": "A random sugar of 200 mg/dL or more, with symptoms, can mean diabetes."
     }
   ]
 }

@@ -78,45 +78,100 @@ class RadiologyExplainer {
   static final _negation = RegExp(
       r'\b(no|not|without|negative for|free of|absence of|absent|rules? out|ruled out|no evidence of|'
       r'no signs? of|no features of|no definite|no obvious|no significant|nor|resolved)\b');
-  static final _contrast = RegExp(r'\b(but|however|although|except|apart from)\b');
+  // A negation stops reaching forward at these: "No effusion but there is
+  // consolidation", "No pneumothorax. There is a small effusion".
+  static final _contrast = RegExp(r'\b(but|however|although|except|apart from|there is|there are|which|whereas)\b');
+
+  // "No change in the effusion" and "no interval change" mean the finding is
+  // still there, not that it is ruled out.
+  static final _noChange = RegExp(r'^\s*(?:(?:significant|interval|appreciable)\s+)*change');
+
+  /// Words a single "no" can reach over, enough for lists such as
+  /// "no focal air space opacity, pleural effusion, or pneumothorax".
+  static const _negationReach = 14;
 
   static const _modalities = [
-    ('MRI', r'\bmri\b|\bmr\b|magnetic resonance|t1|t2|flair'),
-    ('CT', r'\bct\b|\bcect\b|\bhrct\b|computed tomography|tomogram'),
-    ('Ultrasound', r'ultrasound|ultrasonography|\busg\b|sonography|doppler|\becho'),
-    ('X-ray', r'x-ray|xray|x ray|radiograph|\bcxr\b|\bpa view\b|\bap view\b|skiagram'),
+    ('MRI', r'\bmri\b|\bmra\b|magnetic resonance|\bt1\b|\bt2\b|\bflair\b|\bstir\b'),
+    ('CT', r'\bct\b|\bcect\b|\bhrct\b|\bcta\b|computed tomography|\bcat scan'),
+    ('Ultrasound', r'ultrasound|ultrasonography|\busg\b|sonograph|doppler|\becho(?:cardio)'),
+    ('X-ray', r'x-ray|xray|x ray|radiograph|\bcxr\b|\b(?:pa|ap|frontal|lateral) views?\b|skiagram|\bfilm\b'),
   ];
   static const _parts = [
-    ('Brain and head', r'brain|head|skull|cranial|sinus|orbit'),
+    ('Brain and head', r'brain|\bhead\b|skull|cranial|sinus|orbit'),
     ('Spine', r'spine|spinal|lumbar|cervical|thoracic spine|vertebra|\bl[1-5]\b|\bc[1-7]\b'),
-    ('Chest', r'chest|lung|thorax|thoracic|pulmonary|cardiac|heart'),
-    ('Abdomen and pelvis', r'abdomen|abdominal|pelvis|pelvic|liver|kidney|renal|gall|uterus|ovar|prostate|bladder'),
-    ('Teeth', r'dental|tooth|teeth|opg|orthopantomogram|panoramic'),
-    ('Bones and joints', r'knee|hip|shoulder|wrist|ankle|elbow|hand|foot|femur|tibia|fibula|radius|ulna|humerus|joint|bone'),
+    ('Chest', r'chest|lung|thorax|thoracic|pulmonary|cardiac|heart|cardiomediastinal'),
+    ('Pregnancy', r'pregnan|fetal|fetus|gestation|obstetric|intrauterine|amniotic'),
+    ('Abdomen and pelvis', r'abdomen|abdominal|pelvis|pelvic|liver|kidney|renal|gall|uterus|ovar|prostate|bladder|scrot|testi'),
+    ('Teeth', r'dental|tooth|teeth|\bopg\b|orthopantomogram|panoramic'),
+    ('Bones and joints', r'knee|\bhip\b|shoulder|wrist|ankle|elbow|\bhand\b|\bfoot\b|femur|tibia|fibula|radius|ulna|humerus|joint|bone|carpal|lunate|scaphoid'),
     ('Breast', r'breast|mammogra'),
-    ('Neck and thyroid', r'thyroid|neck'),
+    ('Neck and thyroid', r'thyroid|\bneck\b'),
   ];
+
+  /// Sections that describe why the scan was done or how, not what it
+  /// showed. Words there ("History: cough, ?mass") are not findings.
+  static final _backgroundHeader = RegExp(
+      r'^\s*(clinical (?:history|details|information|indication)s?|history|indications?|reason for (?:exam(?:ination)?|study|referral)|'
+      r'comparisons?(?: exam(?:ination)?)?|technique|procedure|protocol|exam(?:ination)?|clinical notes?|cc|hx)\s*[:\-]',
+      caseSensitive: false);
+  static final _anyHeader = RegExp(r'^\s*[A-Za-z][A-Za-z /&()]{1,40}:');
+
+  /// The section-aware text to search for findings: background sections removed.
+  static String _findingsText(String text) {
+    // Put every section header on its own line ("History: cough. Findings: ...").
+    text = text.replaceAll(
+        RegExp(
+            r'(?<=\S)[ \t]+(?=(?:findings|impressions?|conclusions?|opinion|history|clinical history|indications?|technique|comparison|report)\s*:)',
+            caseSensitive: false),
+        '\n');
+    final out = StringBuffer();
+    var skipping = false;
+    for (final line in text.split(RegExp(r'\r?\n'))) {
+      if (_backgroundHeader.hasMatch(line)) {
+        skipping = true;
+        continue;
+      }
+      if (_anyHeader.hasMatch(line)) skipping = false;
+      if (!skipping) out.writeln(line);
+    }
+    return out.toString();
+  }
 
   RadiologyReport explain(String text) {
     final lower = text.toLowerCase();
+    // The first thing named (usually the title or EXAM line) is what the
+    // report is about; later mentions are often comparisons ("an ultrasound
+    // was done the same day") or neighbouring organs.
     String find(List<(String, String)> table, String fallback) {
+      var best = fallback;
+      int? bestAt, bestLen;
       for (final (name, pattern) in table) {
-        if (RegExp(pattern).hasMatch(lower)) return name;
+        final m = RegExp(pattern).firstMatch(lower);
+        if (m == null) continue;
+        final len = m.end - m.start;
+        if (bestAt == null || m.start < bestAt || (m.start == bestAt && len > bestLen!)) {
+          best = name;
+          bestAt = m.start;
+          bestLen = len;
+        }
       }
-      return fallback;
+      return best;
     }
 
     final modality = find(_modalities, 'Scan');
     final part = find(_parts, '');
 
-    final impMatch = RegExp(r'(impression|conclusion|opinion|summary)\s*[:\-]?\s*([\s\S]{3,600}?)(\n\s*\n|$)',
-            caseSensitive: false)
-        .firstMatch(text);
-    final impression = impMatch?.group(2)?.trim();
+    final impMatch = RegExp(r'(?:^|\n)\s*(?:impressions?|conclusions?|opinion)\s*[:\-]\s*([\s\S]{3,600}?)(?:\n\s*\n|\n\s*[A-Z][A-Z /]{2,30}:|$)',
+                caseSensitive: false)
+            .firstMatch(text) ??
+        RegExp(r'\b(?:impression|conclusion|opinion|summary)\s*[:\-]?\s*([\s\S]{3,600}?)(?:\n\s*\n|$)',
+                caseSensitive: false)
+            .firstMatch(text);
+    final impression = impMatch?.group(1)?.trim();
 
     final hits = <TermHit>[];
     final seen = <String>{};
-    final sentences = text
+    final sentences = _findingsText(text)
         .replaceAll(RegExp(r'\s+'), ' ')
         .split(RegExp(r'(?<=[.;!?])\s+|\s(?=\d+\.\s)|\s-\s'))
         .where((s) => s.trim().isNotEmpty);
@@ -131,10 +186,12 @@ class RadiologyExplainer {
           }
           final before = s.substring(0, m.start);
           final neg = _negation.allMatches(before).lastOrNull;
+          final between = neg == null ? '' : before.substring(neg.end);
           // "No X but there is Y": a contrast word after the negation ends its reach.
           final negated = neg != null &&
-              !_contrast.hasMatch(before.substring(neg.end)) &&
-              before.substring(neg.end).split(' ').length <= 8 &&
+              !_noChange.hasMatch(between) &&
+              !_contrast.hasMatch(between) &&
+              RegExp(r'\S+').allMatches(between).length <= _negationReach &&
               term.level != TermLevel.normal;
           final key = '${term.term}|$negated';
           if (seen.add(key)) hits.add(TermHit(term, raw.substring(m.start, m.end), raw.trim(), negated));

@@ -1,0 +1,8 @@
+{
+ "test_auc": 0.791,
+ "test_sensitivity": 0.69,
+ "test_specificity": 0.75,
+ "n_test": 613,
+ "threshold": 0.577,
+ "hidden": 0
+}

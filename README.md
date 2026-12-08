@@ -70,9 +70,9 @@ It does all of this **offline**. Health data is sensitive, so the core pipeline 
 |---|---|
 | 📷 **Scan or import** | Upload a **PDF** or image, take a photo, or paste text. Text PDFs are read directly; scanned PDFs are OCR'd page by page |
 | 🔒 **On-device OCR** | ML Kit on phones, tesseract.js in the browser and Tesseract on desktop, so nothing leaves the device |
-| 🧠 **Smart parser** | Recognises **24 common tests** under nearly 90 names and abbreviations (`Hb`, `HGB`, `Haemoglobin`, …) |
+| 🧠 **Smart parser** | Recognises **57 common tests** under more than 200 names and abbreviations (`Hb`, `HGB`, `Haemoglobin`, `WCC`, …). Reads two-column reports, results that wrap onto the next line, and skips the explanatory paragraphs printed in lab PDFs |
 | 📏 **Uses your lab's range** | Reads the reference range printed on the report (`13.0 - 17.0`, `< 200`, `> 40`) and falls back to standard adult ranges |
-| 🔁 **Unit conversion** | mmol/L → mg/dL, g/L → g/dL, µmol/L → mg/dL, cells/cumm → ×10³/µL, IFCC → NGSP HbA1c |
+| 🔁 **Unit conversion** | mmol/L → mg/dL, g/L → g/dL, µmol/L → mg/dL, nmol/L and pmol/L for vitamins and thyroid hormones, L/L → % haematocrit, cells/cumm and lakh → ×10³/µL, IFCC → NGSP HbA1c |
 | 🇮🇳 **Number formats** | Handles Indian lakh grouping (`1,50,000`) and decimal commas (`13,5`) |
 | 🚦 **Clear flags** | Every value is marked **Low / Normal / High**, colour-coded and accessible in light and dark themes |
 | 💬 **Plain-language explanations** | An offline explanation for every value, plus a summary of the whole report |
@@ -82,8 +82,8 @@ It does all of this **offline**. Health data is sensitive, so the core pipeline 
 | ☁️ **Optional sync** | Two-way sync with a self-hosted FastAPI + PostgreSQL server |
 | 🩻 **Chest X-ray screening** *(optional, server)* | An open research model ([TorchXRayVision](https://github.com/mlmed/torchxrayvision)) checks a chest X-ray for **18 findings** (pneumonia, fluid, enlarged heart, collapsed lung, nodules, fractures and more) and explains each in plain words. A screening aid, not a diagnosis |
 | 🦷 **Dental X-ray check** *(optional, server)* | On a panoramic dental X-ray (OPG), an open model ([Liodon AI YOLO11-N](https://huggingface.co/liodon-ai/dental-panoramic-detector)) marks possible **decay, root-tip infection and impacted teeth**, drawn as coloured boxes on the image |
-| 🦴 **Bone fracture check** *(optional, server, experimental)* | A small classifier trained by MediScan on the public [FracAtlas](https://doi.org/10.6084/m9.figshare.22363012) dataset estimates whether a **hand, leg, hip or shoulder** X-ray shows a fracture. *The trained weights are not published yet; until then the server reports this check as unavailable* |
-| 📝 **Scan report explainer** | Paste or upload any radiology report (X-ray, CT, MRI, ultrasound, any body part). 90 common terms are explained in plain words and sorted into *needs prompt attention*, *discuss with your doctor*, *usually minor* and *reassuring*; negations such as "no fracture" are recognised. Runs on the device |
+| 🦴 **Bone fracture check** *(optional, server, experimental)* | A small classifier trained by MediScan on the public [FracAtlas](https://doi.org/10.6084/m9.figshare.22363012) dataset estimates whether a **hand, leg, hip or shoulder** X-ray shows a fracture. *Not switched on yet: a first model trained on FracAtlas alone scored well on FracAtlas (AUC 0.79) but poorly on X-rays from another hospital (AUC 0.62, most normal wrists flagged), and retraining on FracAtlas plus GRAZPEDWRI-DX wrist X-rays still scored only AUC 0.60 on a third, unseen dataset, so it is not shipped. The frozen chest-model features do not carry a reliable fracture signal; a fracture model trained end to end is needed. Until a model passes outside testing, the server reports this check as unavailable* |
+| 📝 **Scan report explainer** | Paste or upload any radiology report (X-ray, CT, MRI, ultrasound, any body part). 96 common terms are explained in plain words and sorted into *needs prompt attention*, *discuss with your doctor*, *usually minor* and *reassuring*; negations such as "no fracture" or "no effusion, consolidation or pneumothorax" are recognised, and the history and technique sections are not mistaken for findings. Runs on the device |
 | 💊 **Medicine guide** | 45 common medicines offline (uses, how to take, side effects, when to get help, lab results they change), searchable by brand name. Anything else is looked up in the US FDA's official labels via [openFDA](https://open.fda.gov) |
 | 🔗 **Results ↔ medicines** | Each lab result lists medicines that can change it, e.g. metformin → vitamin B12 |
 | 🪟 **Premium glass design** | Frosted-glass cards, gradient accents and the [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans) font. Light, dark or system theme. A floating dock on phones; a side rail and two-column layouts on desktop and web |
@@ -259,7 +259,7 @@ docker compose up -d api
 WITH_XRAY=true docker compose up -d --build api   # installs CPU PyTorch, TorchXRayVision and ONNX Runtime (~750 MB)
 ```
 
-The chest model weights (~28 MB) download on the first X-ray, and the dental model (~10 MB) on the first dental X-ray; both are kept in the `models` volume. The bone classifier is loaded from `backend/app/data/bone_head.npz` (coming soon) and reuses the chest model's image features. Without Docker: `pip install -r requirements-xray.txt`.
+The chest model weights (~28 MB) download on the first X-ray, and the dental model (~10 MB) on the first dental X-ray; both are kept in the `models` volume. The bone classifier is loaded from `backend/app/data/bone_head.npz` (not shipped yet, see above) and reuses the chest model's image features. Without Docker: `pip install -r requirements-xray.txt`. 16-bit PNG X-rays are supported (they are scaled, not clipped). The X-ray checks take about a second per image on a laptop CPU.
 
 **Without Docker**
 
@@ -297,6 +297,7 @@ Backend environment variables (set them in `.env` when using Docker Compose):
 | `XRAY_MODEL` | `densenet121-res224-all` | TorchXRayVision weights to use |
 | `XRAY_CACHE_DIR` | `~/.torchxrayvision` | Where chest model weights are stored (`/srv/models` in Docker) |
 | `MEDISCAN_MODEL_DIR` | `~/.mediscan/models` | Where the dental model is downloaded |
+| `XRAY_TORCH_THREADS` | *(PyTorch default)* | CPU threads for the X-ray models |
 
 To support more tests or change the explanations, edit [`app/assets/reference_ranges.json`](app/assets/reference_ranges.json). Each entry holds a test's key, name, unit, `low`/`high`, aliases and the plain-language text.
 
@@ -316,7 +317,7 @@ Every endpoint except `/health` needs an `X-Device-Id` header (8–64 alphanumer
 | `GET` | `/trends/{key}` | Time series for one test, plus a trend `direction` (`up` / `down` / `flat`) |
 | `POST` | `/summarize` | Plain-language summary of a list of results (`source`: `llm` or `rules`) |
 | `POST` | `/ocr` | Multipart image upload → extracted text (max 10 MB) |
-| `POST` | `/xray` | Multipart X-ray image plus a `body_part` field (`chest`, `dental` or `bone`) → findings with a score and `level` (`likely` / `possible` / `unlikely`), and for dental X-rays the marked `boxes`. `422` if the image does not look like that kind of X-ray, `503` if the model is not installed |
+| `POST` | `/xray` | Multipart X-ray image plus a `body_part` field (`chest`, `dental` or `bone`) → findings with a score and `level` (`likely` / `possible` / `unlikely`), and for dental X-rays the marked `boxes`. `422` if the image does not look like that kind of X-ray (a colour photo, or a different body part: the message names the check to use instead), `503` if the model is not installed |
 
 <details>
 <summary><b>Example: get a summary</b></summary>
@@ -362,16 +363,18 @@ curl http://localhost:8000/trends/hemoglobin -H "X-Device-Id: demo0device0123"
 
 | Group | Tests |
 |---|---|
-| **Complete blood count** | Haemoglobin · Haematocrit (PCV) · Red blood cells · White blood cells (TLC) · Platelets · MCV |
-| **Diabetes** | Fasting glucose · HbA1c |
-| **Lipid profile** | Total cholesterol · LDL · HDL · Triglycerides |
-| **Kidney** | Creatinine · Blood urea nitrogen · Uric acid |
-| **Liver** | ALT (SGPT) · AST (SGOT) |
-| **Thyroid** | TSH |
-| **Vitamins and iron** | Vitamin D · Vitamin B12 · Ferritin |
-| **Electrolytes and minerals** | Sodium · Potassium · Calcium |
+| **Complete blood count** | Haemoglobin · Haematocrit (PCV) · Red blood cells · White blood cells (TLC) · Platelets · MCV · MCH · MCHC · RDW · MPV · ESR |
+| **White cell types** | Neutrophils · Lymphocytes · Monocytes · Eosinophils · Basophils (%) |
+| **Diabetes** | Fasting glucose · After-meal (PP) glucose · Random glucose · HbA1c |
+| **Lipid profile** | Total cholesterol · LDL · HDL · VLDL · Triglycerides |
+| **Kidney** | Creatinine · eGFR · Urea · Blood urea nitrogen · Uric acid |
+| **Liver** | ALT (SGPT) · AST (SGOT) · ALP · GGT · Total and direct bilirubin · Albumin · Total protein |
+| **Thyroid** | TSH · Free T4 · Free T3 · Total T4 · Total T3 |
+| **Vitamins and iron** | Vitamin D · Vitamin B12 · Folate · Ferritin · Iron · TIBC |
+| **Electrolytes and minerals** | Sodium · Potassium · Chloride · Bicarbonate · Calcium · Magnesium · Phosphorus |
+| **Inflammation** | CRP |
 
-Default ranges are general adult values. A range printed on the report always takes priority.
+Default ranges are general adult values. A range printed on the report takes priority, except tiered ranges such as *Deficiency < 20 / Sufficiency 30 – 100*, which list cut-offs rather than a normal range. Look-alikes are ignored on purpose: urine creatinine, microalbumin, non-HDL cholesterol, absolute cell counts, band neutrophils, UIBC and estimated average glucose are not read as the blood tests they resemble.
 
 ---
 
@@ -461,7 +464,7 @@ On every push and pull request, [GitHub Actions](.github/workflows/ci.yml) runs:
 - The default ranges are general adult values. They are not adjusted for age, sex, pregnancy or the lab's method.
 - OCR accuracy depends on photo quality. A flat, well-lit and in-focus photo works best.
 - The rule-based explanations are short, general information, not medical advice.
-- **X-ray screening is not a diagnosis.** The models were trained on public research datasets and can miss findings or flag ones that are not there. The chest model only understands frontal chest X-rays; the dental model only panoramic dental X-rays and is right about 6 times in 10; the bone model is experimental and misses some fractures, especially small ones. Other body parts, CT and MRI images are not analysed: use the scan report explainer for their written reports. A radiologist or dentist must read every X-ray.
+- **X-ray screening is not a diagnosis.** The models were trained on public research datasets and can miss findings or flag ones that are not there. The chest model only understands frontal chest X-rays; the dental model only panoramic dental X-rays and is right about 6 times in 10; the bone model is experimental and misses some fractures, especially small ones. Other body parts, CT and MRI images are not analysed: use the scan report explainer for their written reports. Before any check runs, a small body-part classifier (chest, teeth, limb bones or other; about 93 % accurate in cross-validation, 20 of 23 on outside test images) refuses X-rays of the wrong kind and suggests the right check. It can still be fooled: a spine X-ray, for example, may pass as a bone X-ray. In testing on public images the chest model also missed an obvious lobar pneumonia, so a clear result never rules disease out. A radiologist or dentist must read every X-ray.
 - The scan report explainer matches known terms in the text. It does not understand every sentence, so always read the radiologist's conclusion and ask your doctor.
 - The medicine guide is general information summarised from public prescribing information. Doses and safety depend on the person: ask a doctor or pharmacist. The official labels are written for US healthcare professionals.
 
@@ -474,7 +477,8 @@ On every push and pull request, [GitHub Actions](.github/workflows/ci.yml) runs:
 - [x] Explain radiology reports (X-ray, CT, MRI, ultrasound) in plain language
 - [x] Dental panoramic and bone fracture X-ray checks
 - [ ] Age- and sex-specific reference ranges
-- [ ] More tests (full liver and kidney panels, iron studies, urine analysis)
+- [x] Full blood count with differential, liver, kidney, thyroid and iron panels
+- [ ] Urine analysis
 - [ ] More report languages (Hindi and other Indian languages)
 - [ ] An on-device LLM for the AI explanation (for example Gemma via MediaPipe / LiteRT)
 - [ ] Export a doctor-friendly PDF summary

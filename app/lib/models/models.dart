@@ -178,14 +178,16 @@ class Report {
 
 /// Groups tests by body system for display.
 const testCategories = <(String, List<String>)>[
-  ('Blood count', ['hemoglobin', 'hematocrit', 'rbc', 'wbc', 'platelets', 'mcv']),
-  ('Blood sugar', ['glucose_fasting', 'hba1c']),
-  ('Heart & cholesterol', ['cholesterol_total', 'ldl', 'hdl', 'triglycerides']),
-  ('Kidney', ['creatinine', 'urea', 'uric_acid']),
-  ('Liver', ['alt', 'ast']),
-  ('Thyroid', ['tsh']),
-  ('Vitamins & iron', ['vitamin_d', 'vitamin_b12', 'ferritin']),
-  ('Salts & minerals', ['sodium', 'potassium', 'calcium']),
+  ('Blood count', ['hemoglobin', 'hematocrit', 'rbc', 'wbc', 'platelets', 'mcv', 'mch', 'mchc', 'rdw', 'mpv', 'esr']),
+  ('White cell types', ['neutrophils', 'lymphocytes', 'monocytes', 'eosinophils', 'basophils']),
+  ('Blood sugar', ['glucose_fasting', 'glucose_pp', 'glucose_random', 'hba1c']),
+  ('Heart & cholesterol', ['cholesterol_total', 'ldl', 'hdl', 'vldl', 'triglycerides']),
+  ('Kidney', ['creatinine', 'egfr', 'urea', 'urea_serum', 'uric_acid']),
+  ('Liver', ['alt', 'ast', 'alp', 'ggt', 'bilirubin_total', 'bilirubin_direct', 'albumin', 'total_protein']),
+  ('Thyroid', ['tsh', 'free_t4', 'free_t3', 't4_total', 't3_total']),
+  ('Vitamins & iron', ['vitamin_d', 'vitamin_b12', 'folate', 'ferritin', 'iron', 'tibc']),
+  ('Salts & minerals', ['sodium', 'potassium', 'chloride', 'bicarbonate', 'calcium', 'magnesium', 'phosphorus']),
+  ('Inflammation', ['crp']),
 ];
 
 String categoryOf(String key) {

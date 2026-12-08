@@ -100,6 +100,14 @@ def check_looks_like_panoramic(img: Image.Image) -> None:
             "This does not look like a panoramic dental X-ray (the wide, full-mouth view). "
             "The model only understands panoramic X-rays, not single-tooth or bitewing films."
         )
+    from .xray import XrayNotAvailable, wrong_body_part
+
+    try:
+        problem = wrong_body_part(img, "dental")
+    except XrayNotAvailable:  # the body-part check needs the chest model; skip without it
+        problem = None
+    if problem:
+        raise NotADentalXray(problem)
 
 
 def _iou(a, b) -> float:

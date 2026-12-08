@@ -115,6 +115,95 @@ Vitamin D            16.2     ng/mL    30-100
     expect(get(rs, 'glucose_fasting').value, 310);
   });
 
+  // OCR output of a real CBC table (Wikimedia Commons "Example of a
+  // Complete Blood Count"), SI units, with decimals lost in some ranges.
+  test('reads a full SI-unit CBC', () {
+    const text = '''
+Complete Blood Count
+Analyte Result Normal range
+Red cell count 5.5 x 1012/L 45-57
+White cell count 9.8 x 109/L 4.0-10.0
+Hemoglobin 123g/L 133-167
+Hematocrit 0.42 0.35-0.53
+Mcv 76fL 77-98
+MCH 22.4pg 26-33
+MCHC 293pg/L 330-370
+RDW 14.5% 10.3-15.3
+''';
+    final rs = parser.parse(text);
+    expect(rs.map((r) => r.key).toSet(),
+        {'rbc', 'wbc', 'hemoglobin', 'hematocrit', 'mcv', 'mch', 'mchc', 'rdw'});
+    expect(get(rs, 'rbc').value, 5.5);
+    expect(get(rs, 'rbc').low, 4.5);
+    expect(get(rs, 'wbc').value, 9.8);
+    expect(get(rs, 'hemoglobin').value, 12.3);
+    expect(get(rs, 'hemoglobin').status, ResultStatus.low);
+    expect(get(rs, 'hematocrit').value, 42);
+    expect(get(rs, 'hematocrit').low, 35);
+    expect(get(rs, 'mch').status, ResultStatus.low);
+    expect(get(rs, 'mchc').value, 29.3);
+    expect(get(rs, 'mchc').status, ResultStatus.low);
+    expect(get(rs, 'rdw').status, ResultStatus.normal);
+  });
+
+  // Two-column layout (Wikimedia Commons CBC from a CML patient).
+  test('reads two tests on one line and keeps platelets in 10^9/L', () {
+    const text = '''
+White cell count ~~ 98.8 x 109L Neutrophils 48%
+Hemoglobin 116 g/L. Lymphocytes 3%
+Hematocrit 0.349 L/L Monocytes 4%
+MCV 89.0 fL Eosinophils 3%
+Platelet count 1070 x 109/L  Basophils 21%
+Band neutrophils 8%
+''';
+    final rs = parser.parse(text);
+    expect(get(rs, 'wbc').value, 98.8);
+    expect(get(rs, 'wbc').status, ResultStatus.high);
+    expect(get(rs, 'platelets').value, 1070);
+    expect(get(rs, 'platelets').status, ResultStatus.high);
+    expect(get(rs, 'neutrophils').value, 48);
+    expect(get(rs, 'lymphocytes').status, ResultStatus.low);
+    expect(get(rs, 'basophils').value, 21);
+    expect(get(rs, 'hematocrit').value, 34.9);
+    expect(rs.where((r) => r.key == 'neutrophils').length, 1);
+  });
+
+  test('does not mistake look-alike tests', () {
+    final rs = parser.parse('Non-HDL Cholesterol 160 mg/dL\nAbsolute Neutrophil Count 4.2\n'
+        'UIBC 250 ug/dL\nPlatelet count 2.5 lakh/cumm\nTotal Bilirubin 17 umol/L');
+    expect(rs.any((r) => r.key == 'hdl'), isFalse);
+    expect(rs.any((r) => r.key == 'neutrophils'), isFalse);
+    expect(rs.any((r) => r.key == 'iron'), isFalse);
+    expect(get(rs, 'platelets').value, 250);
+    expect(get(rs, 'bilirubin_total').value, closeTo(0.99, 0.01));
+  });
+
+  // Lines from a real lab PDF (Wikimedia Commons "BLOOD REPORT.pdf").
+  test('reads wrapped rows and skips explanations in a PDF', () {
+    const text = '''
+Test Name                Result            Unit        Bio. Ref. Interval      Method
+Vitamin D (25-OH)
+                         24.7              ng/ml       Deficiency:< 20,        CLIA
+Glucose - Fasting        81                        mg/dL  70-100              Hexokinase
+Estimated average glucose (eAG)  85.32                 mg/dL
+Urinary Creatinine                    75.70    mg/dL            < 30
+integrated values for blood glucose over the preceding 8-12 weeks and is not affected by daily glucose
+TSH levels are subject to circadian variation, reaching peak levels between 2 - 4.a.m. and at a minimum between 6-10 pm
+Vitamin D is converted to the active hormone 1,25-(OH)2-vitamin D (Calcitriol) through two hydroxylation reactions. The
+''';
+    final rs = parser.parse(text);
+    expect(rs.map((r) => r.key).toSet(), {'vitamin_d', 'glucose_fasting'});
+    expect(get(rs, 'vitamin_d').value, 24.7);
+    expect(get(rs, 'vitamin_d').status, ResultStatus.low);
+    expect(get(rs, 'glucose_fasting').value, 81);
+  });
+
+  test('every test in the table has a display group', () {
+    for (final a in db.analytes) {
+      expect(categoryOf(a.key), isNot('Other'), reason: a.key);
+    }
+  });
+
   test('ignores lines without a value and unknown tests', () {
     expect(parser.parse('Haemoglobin\nSomething else 12\nPatient ID 4471'), isEmpty);
   });

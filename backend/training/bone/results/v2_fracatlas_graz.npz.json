@@ -1,0 +1,18 @@
+{
+ "sources": [
+  "feat320.npz",
+  "feat_graz.npz"
+ ],
+ "weight_decay": 0.001,
+ "leave_one_source_out_auc": {
+  "feat320.npz": 0.546,
+  "feat_graz.npz": 0.526
+ },
+ "outside_test": "feat_hemg.npz",
+ "outside_n": 800,
+ "outside_auc": 0.598,
+ "outside_sensitivity": 0.62,
+ "outside_specificity": 0.56,
+ "threshold": 0.227,
+ "hidden": 0
+}

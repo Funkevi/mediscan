@@ -1,9 +1,12 @@
 import io
 
+import pytest
 from PIL import Image, ImageDraw
 
 from app import xray
 from test_api import DEV, client  # noqa: F401  (shared app + fixture)
+
+REAL_WRONG_BODY_PART = xray.wrong_body_part  # before the autouse stub replaces it
 
 
 def png(color=False, size=512) -> bytes:
@@ -21,8 +24,18 @@ def fake_predict(_img):
     return [("Effusion", 0.82), ("Cardiomegaly", 0.65), ("Pneumonia", 0.12), ("", 0.5), ("Hernia", float("nan"))]
 
 
+def fake_forward(img):
+    return None, fake_predict(img)
+
+
+@pytest.fixture(autouse=True)
+def no_real_body_part_check(monkeypatch):
+    """Tests use drawn images, so skip the real body-part model unless a test asks for it."""
+    monkeypatch.setattr(xray, "wrong_body_part", lambda img, expected, features=None: None)
+
+
 def test_xray_findings_sorted_and_labelled(client, monkeypatch):  # noqa: F811
-    monkeypatch.setattr(xray, "_predict", fake_predict)
+    monkeypatch.setattr(xray, "_forward", fake_forward)
     r = client.post("/xray", headers=DEV, files={"file": ("chest.png", png(), "image/png")})
     assert r.status_code == 200, r.text
     body = r.json()
@@ -34,10 +47,34 @@ def test_xray_findings_sorted_and_labelled(client, monkeypatch):  # noqa: F811
 
 
 def test_xray_rejects_colour_photo(client, monkeypatch):  # noqa: F811
-    monkeypatch.setattr(xray, "_predict", fake_predict)
+    monkeypatch.setattr(xray, "_forward", fake_forward)
     r = client.post("/xray", headers=DEV, files={"file": ("selfie.png", png(color=True), "image/png")})
     assert r.status_code == 422
     assert "colour photo" in r.json()["detail"]
+
+
+def test_xray_rejects_wrong_body_part(client, monkeypatch):  # noqa: F811
+    monkeypatch.setattr(xray, "_forward", fake_forward)
+    monkeypatch.setattr(xray, "wrong_body_part", lambda img, expected, features=None:
+                        "This looks like an arm, leg, hip or shoulder X-ray, not a chest X-ray. Choose Bones instead.")
+    r = client.post("/xray", headers=DEV, files={"file": ("knee.png", png(), "image/png")})
+    assert r.status_code == 422
+    assert "Choose Bones" in r.json()["detail"]
+
+
+def test_body_part_message(monkeypatch):
+    np = pytest.importorskip("numpy")
+    real = REAL_WRONG_BODY_PART
+    # A toy head where feature 0 votes "bone" and feature 1 votes "chest".
+    W = np.zeros((2, 4), dtype=np.float32)
+    W[0, 2] = 5.0
+    W[1, 0] = 5.0
+    monkeypatch.setattr(xray, "_head", {"mu": np.zeros(2), "sd": np.ones(2), "W": W, "b": np.zeros(4),
+                                        "classes": ["chest", "dental", "bone", "other"]})
+    assert real(None, "chest", np.array([0.0, 1.0])) is None
+    msg = real(None, "chest", np.array([1.0, 0.0]))
+    assert msg.startswith("This looks like an arm, leg, hip or shoulder X-ray, not a chest X-ray")
+    assert "Choose Bones" in msg
 
 
 def test_xray_rejects_non_image(client):  # noqa: F811
@@ -116,3 +153,14 @@ def test_unknown_body_part(client):  # noqa: F811
     r = client.post("/xray", headers=DEV, data={"body_part": "knee"},
                     files={"file": ("x.png", png(), "image/png")})
     assert r.status_code == 400
+
+
+def test_16bit_png_is_scaled_not_clipped():
+    np = pytest.importorskip("numpy")
+    a = np.linspace(1000, 30000, 256 * 256).reshape(256, 256).astype(np.uint16)
+    buf = io.BytesIO()
+    Image.fromarray(a).save(buf, "PNG")
+    img = xray.open_image(buf.getvalue())
+    assert img.mode == "L"
+    lo, hi = img.getextrema()
+    assert lo < 10 and hi > 245  # full range kept; PIL's own conversion makes it all 255

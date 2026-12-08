@@ -16,11 +16,13 @@ import io
 import os
 import threading
 from dataclasses import dataclass
+from pathlib import Path
 
 from PIL import Image, ImageOps
 
 MODEL_NAME = os.getenv("XRAY_MODEL", "densenet121-res224-all")
 CACHE_DIR = os.getenv("XRAY_CACHE_DIR") or None  # default: ~/.torchxrayvision
+TORCH_THREADS = int(os.getenv("XRAY_TORCH_THREADS", "0"))  # 0 = PyTorch's default
 
 # Plain-language names and explanations for each finding the model scores.
 FINDINGS: dict[str, tuple[str, str]] = {
@@ -97,12 +99,19 @@ def _load():
     with _lock:
         if _model is None:
             try:
-                import torch  # noqa: F401
+                import torch
                 import torchxrayvision as xrv
             except Exception as exc:  # pragma: no cover - depends on install
                 raise XrayNotAvailable(
                     "X-ray analysis is not installed on this server (pip install -r requirements-xray.txt)"
                 ) from exc
+            # Real X-rays drive many DenseNet activations to tiny "denormal"
+            # floats, which x86 CPUs process up to 100x slower. Flushing them to
+            # zero took one X-ray from 15 s to 0.3 s in testing, with no
+            # meaningful change to the scores.
+            torch.set_flush_denormal(True)
+            if TORCH_THREADS:
+                torch.set_num_threads(TORCH_THREADS)
             # The first load downloads the weights and prints a progress bar
             # that some consoles (Windows cp1252) cannot encode; capture it.
             with contextlib.redirect_stdout(io.StringIO()):
@@ -110,6 +119,27 @@ def _load():
             model.eval()
             _model = model
     return _model
+
+
+def _is_colour_photo(rgb: Image.Image) -> bool:
+    """True for genuinely colourful images.
+
+    Photos of films are often tinted (blue lightbox, warm room light), so a
+    plain saturation test rejects real X-rays. A tinted greyscale picture has
+    every pixel's colour along one direction; a colour photo does not. So we
+    measure the colour left over after removing the single main tint, plus a
+    cap on how strong that tint may be.
+    """
+    try:
+        import numpy as np
+    except ImportError:  # pragma: no cover - numpy ships with the X-ray extras
+        hsv = rgb.convert("HSV")
+        return sum(hsv.getdata(1)) / (rgb.width * rgb.height) > 40
+    a = np.asarray(rgb, dtype=np.float32).reshape(-1, 3)
+    chroma = a - a.mean(axis=1, keepdims=True)
+    tint = np.linalg.svd(chroma, full_matrices=False)[2][0]
+    resid = np.linalg.norm(chroma - np.outer(chroma @ tint, tint), axis=1)
+    return float(np.percentile(resid, 95)) > 14 or float(np.linalg.norm(chroma, axis=1).mean()) > 40
 
 
 def check_looks_like_xray(img: Image.Image) -> None:
@@ -121,9 +151,7 @@ def check_looks_like_xray(img: Image.Image) -> None:
     if min(img.size) < 128:
         raise NotAChestXray("The image is too small. Use an X-ray image at least 256 pixels wide.")
     rgb = img.convert("RGB").resize((128, 128))
-    hsv = rgb.convert("HSV")
-    sat = sum(hsv.getdata(1)) / (128 * 128)  # 0-255
-    if sat > 40:
+    if _is_colour_photo(rgb):
         raise NotAChestXray(
             "This looks like a colour photo, not an X-ray. Upload a picture or scan of a chest X-ray."
         )
@@ -140,8 +168,8 @@ def _level(p: float) -> str:
     return "unlikely"
 
 
-def _predict(img: Image.Image) -> list[tuple[str, float]]:
-    """Run the model on a PIL image; returns (pathology, score) pairs."""
+def _forward(img: Image.Image):
+    """One pass of the model: pooled image features and (pathology, score) pairs."""
     model = _load()
     import numpy as np
     import torch
@@ -152,8 +180,81 @@ def _predict(img: Image.Image) -> list[tuple[str, float]]:
     arr = xrv.datasets.XRayCenterCrop()(arr)
     arr = xrv.datasets.XRayResizer(224)(arr)
     with torch.no_grad():
-        out = model(torch.from_numpy(arr)[None, ...])[0].numpy()
-    return [(k, float(p)) for k, p in zip(model.pathologies, out)]
+        # Same steps as DenseNet.forward, keeping the features for the body-part check.
+        feats = model.features2(torch.from_numpy(arr)[None, ...])
+        out = model.classifier(feats)
+        if getattr(model, "op_threshs", None) is not None:
+            out = xrv.models.op_norm(torch.sigmoid(out), model.op_threshs)
+    return feats[0].numpy(), [(k, float(p)) for k, p in zip(model.pathologies, out[0].numpy())]
+
+
+def _predict(img: Image.Image) -> list[tuple[str, float]]:
+    """Run the model on a PIL image; returns (pathology, score) pairs."""
+    return _forward(img)[1]
+
+
+# --- Which body part is this? -------------------------------------------
+# A small linear head on the chest model's own image features, trained by
+# MediScan on public X-rays (chest, panoramic dental, arm/leg/hip/shoulder and
+# other: skull, spine, abdomen, CT/MRI/ultrasound images, documents, photos).
+# It stops each check from scoring an X-ray of the wrong body part.
+BODYPART_HEAD = Path(__file__).parent / "data" / "bodypart_head.npz"
+BODY_PARTS = ("chest", "dental", "bone", "other")
+_PART_NAMES = {
+    "chest": "a chest X-ray",
+    "dental": "a dental X-ray",
+    "bone": "an arm, leg, hip or shoulder X-ray",
+    "other": "a different kind of image (for example a skull, spine or belly X-ray, a CT or MRI image, or a document)",
+}
+_PART_CHOICE = {"chest": "Chest", "dental": "Teeth", "bone": "Bones"}
+# Reject only when the head is confident the image is something else. A wrong
+# rejection blocks a genuine X-ray; a miss just scores it as before. On held-out
+# Wikimedia Commons X-rays this rejected every non-chest image for the chest
+# check without rejecting any chest, dental or limb X-ray in its own check.
+ACCEPT_ABOVE = 0.15
+_head = None
+
+
+def _load_head():
+    global _head
+    if _head is None and BODYPART_HEAD.exists():
+        import numpy as np
+
+        with np.load(BODYPART_HEAD) as z:
+            _head = {k: z[k] for k in ("mu", "sd", "W", "b")}
+            _head["classes"] = [str(c) for c in z["classes"]]
+    return _head
+
+
+def body_part_probabilities(features) -> dict[str, float] | None:
+    """Probability of each body part from pooled features, or None without the head file."""
+    head = _load_head()
+    if head is None:
+        return None
+    import numpy as np
+
+    z = ((features - head["mu"]) / head["sd"]) @ head["W"] + head["b"]
+    p = np.exp(z - z.max())
+    p /= p.sum()
+    return {c: float(v) for c, v in zip(head["classes"], p)}
+
+
+def wrong_body_part(img: Image.Image, expected: str, features=None) -> str | None:
+    """A message for the user if the image is not the expected body part, else None."""
+    if features is None:
+        if _load_head() is None:
+            return None
+        features = _forward(img)[0]
+    probs = body_part_probabilities(features)
+    if probs is None or probs.get(expected, 0.0) >= ACCEPT_ABOVE:
+        return None
+    guess = max(probs, key=probs.get)
+    msg = f"This looks like {_PART_NAMES[guess]}, not {_PART_NAMES[expected]}."
+    if guess in _PART_CHOICE:
+        msg += f" Choose {_PART_CHOICE[guess]} instead."
+    else:
+        msg += " MediScan can check chest, dental (panoramic) and arm, leg, hip or shoulder X-rays."
+    return msg
 
 
 def open_image(data: bytes) -> Image.Image:
@@ -163,16 +264,37 @@ def open_image(data: bytes) -> Image.Image:
         img.load()
     except Exception as exc:
         raise ValueError("The file is not a readable image") from exc
-    return img
+    return to_8bit(img)
+
+
+def to_8bit(img: Image.Image) -> Image.Image:
+    """Scale 16-bit and float images (common for X-ray PNG/TIFF exports) to 8-bit greyscale.
+
+    PIL's own conversion clips 16-bit values to 255, which turns most of
+    the X-ray white.
+    """
+    if img.mode not in ("I", "I;16", "I;16B", "I;16L", "I;16N", "F"):
+        return img
+    import numpy as np
+
+    a = np.asarray(img, dtype=np.float32)
+    lo, hi = np.percentile(a, (0.5, 99.5))
+    if hi <= lo:
+        hi = lo + 1
+    return Image.fromarray(np.clip((a - lo) / (hi - lo) * 255, 0, 255).astype(np.uint8), "L")
 
 
 def analyse(data: bytes | Image.Image) -> list[Finding]:
     """Score one chest X-ray image. Returns findings, most likely first."""
     img = data if isinstance(data, Image.Image) else open_image(data)
     check_looks_like_xray(img)
+    features, scores = _forward(img)
+    problem = wrong_body_part(img, "chest", features)
+    if problem:
+        raise NotAChestXray(problem)
 
     findings = []
-    for key, p in _predict(img):
+    for key, p in scores:
         if not key or key not in FINDINGS or p != p:  # p != p skips NaN
             continue
         p = min(max(p, 0.0), 1.0)

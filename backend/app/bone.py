@@ -115,6 +115,9 @@ def analyse(img: Image.Image) -> list[Finding]:
         xray.check_looks_like_xray(img)
     except xray.NotAChestXray as exc:
         raise NotABoneXray(str(exc).replace("chest X-ray", "bone X-ray")) from exc
+    problem = xray.wrong_body_part(img, "bone")
+    if problem:
+        raise NotABoneXray(problem)
     p = min(max(_predict(img), 0.0), 1.0)
     level = "likely" if p >= 0.75 else "possible" if p >= 0.5 else "unlikely"
     return [Finding(key="fracture", name="Fracture (broken bone)", probability=round(p, 3), level=level, about=ABOUT)]

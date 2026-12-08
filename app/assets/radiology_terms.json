@@ -583,6 +583,16 @@
    "area": "chest"
   },
   {
+   "term": "Hydrocele",
+   "aliases": [
+    "hydrocele",
+    "hydroceles"
+   ],
+   "plain": "A small collection of fluid around a testicle. Usually harmless; large or painful ones can be treated.",
+   "level": "watch",
+   "area": "abdomen"
+  },
+  {
    "term": "Hydrocephalus",
    "aliases": [
     "hydrocephalus",
@@ -718,6 +728,22 @@
    "area": "general"
   },
   {
+   "term": "Ligament or tendon tear",
+   "aliases": [
+    "tear",
+    "tears",
+    "tearing",
+    "torn",
+    "rupture",
+    "ruptured",
+    "partial-thickness tear",
+    "full-thickness tear"
+   ],
+   "plain": "A ligament or tendon is partly or fully torn. Small partial tears often heal with rest and physiotherapy; complete tears may need a specialist opinion.",
+   "level": "discuss",
+   "area": "bones"
+  },
+  {
    "term": "Lucency",
    "aliases": [
     "lucency",
@@ -822,8 +848,7 @@
    "term": "Oedema",
    "aliases": [
     "oedema",
-    "edema",
-    "swelling"
+    "edema"
    ],
    "plain": "Swelling caused by extra fluid in the tissue.",
    "level": "discuss",
@@ -842,6 +867,17 @@
    "plain": "Signs of an old, small stroke or scarring that has already healed.",
    "level": "discuss",
    "area": "brain"
+  },
+  {
+   "term": "Oligohydramnios",
+   "aliases": [
+    "oligohydramnios",
+    "low amniotic fluid",
+    "reduced liquor"
+   ],
+   "plain": "Less amniotic fluid around the baby than usual. Your obstetric team will decide whether closer monitoring or earlier delivery is needed.",
+   "level": "discuss",
+   "area": "pregnancy"
   },
   {
    "term": "Opacity",
@@ -936,11 +972,25 @@
    "term": "Pneumothorax",
    "aliases": [
     "pneumothorax",
-    "collapsed lung"
+    "collapsed lung",
+    "pneumothoraces"
    ],
    "plain": "Air leaked between the lung and chest wall, so the lung can collapse. Can be an emergency.",
    "level": "urgent",
    "area": "chest"
+  },
+  {
+   "term": "Postoperative changes",
+   "aliases": [
+    "postoperative changes",
+    "post-operative changes",
+    "post surgical changes",
+    "postsurgical changes",
+    "status post"
+   ],
+   "plain": "Expected changes from a previous operation. Usually not a new problem.",
+   "level": "normal",
+   "area": "general"
   },
   {
    "term": "Pulmonary embolism",
@@ -961,7 +1011,6 @@
     "pulmonary edema",
     "interstitial oedema",
     "interstitial edema",
-    "vascular congestion",
     "kerley b lines"
    ],
    "plain": "Fluid in the lungs, often because the heart is not pumping well.",
@@ -1079,11 +1128,29 @@
     "tb",
     "koch",
     "cavitation",
-    "cavity",
-    "cavitary"
+    "cavitary",
+    "cavitating"
    ],
    "plain": "Signs that could fit tuberculosis or another infection that forms a hole in the lung. Needs tests and treatment.",
    "level": "urgent",
+   "area": "chest"
+  },
+  {
+   "term": "Tubes and lines",
+   "aliases": [
+    "et tube",
+    "endotracheal tube",
+    "ng tube",
+    "nasogastric tube",
+    "central venous catheter",
+    "central line",
+    "picc",
+    "chest tube",
+    "pacemaker",
+    "sternotomy wires"
+   ],
+   "plain": "Medical devices placed on purpose by your care team, such as a breathing tube, feeding tube, drip line or pacemaker. The report usually notes where their tips sit.",
+   "level": "normal",
    "area": "chest"
   },
   {
@@ -1099,6 +1166,18 @@
    "plain": "Looks normal. Nothing of concern was seen in that area.",
    "level": "normal",
    "area": "general"
+  },
+  {
+   "term": "Vascular congestion",
+   "aliases": [
+    "vascular congestion",
+    "pulmonary venous congestion",
+    "pulmonary congestion",
+    "venous congestion"
+   ],
+   "plain": "The blood vessels in the lungs look fuller than usual. It can be an early sign of the heart working harder or of extra fluid; mild amounts are common in ill patients.",
+   "level": "discuss",
+   "area": "chest"
   }
  ]
 }

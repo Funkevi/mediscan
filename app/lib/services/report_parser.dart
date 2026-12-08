@@ -29,78 +29,155 @@ class ReportParser {
   static final _lessThan = RegExp(r'(?:<|less than|upto|up to)\s*=?\s*(\d+(?:[.,]\d+)?)');
   static final _moreThan = RegExp(r'(?:>|more than|greater than)\s*=?\s*(\d+(?:[.,]\d+)?)');
 
+  /// Names that look like a known test but are a different measurement.
+  /// They are matched like aliases so they claim their part of the line.
+  static final _blockers = [
+    RegExp(r'(?<![a-z0-9])non[- ]?hdl(?: cholesterol)?'),
+    RegExp(r'(?<![a-z0-9])abs(?:olute|\.)? ?(?:neutrophils?|lymphocytes?|monocytes?|eosinophils?|basophils?)(?: count)?'),
+    RegExp(r'(?<![a-z0-9])band (?:neutrophils?|forms?|cells?)'),
+    RegExp(r'(?<![a-z0-9])(?:unsaturated iron binding capacity|uibc|transferrin saturation)'),
+    RegExp(r'(?<![a-z0-9])(?:estimated average glucose|eag|mean (?:blood|plasma) glucose)(?![a-z])'),
+    RegExp(r'(?<![a-z0-9])(?:urin(?:e|ary)|24 ?h(?:ou)?r?s?\.?) ?(?:creatinine|albumin|protein|glucose|sodium|potassium|calcium|uric acid|urea)'),
+    RegExp(r'(?<![a-z0-9])(?:creatinine|albumin|protein|glucose),? ?urine'),
+    RegExp(r'(?<![a-z0-9])micro ?albumin'),
+  ];
+
+  /// Words allowed between a test name and its value ("Glucose - Fasting 81",
+  /// "T3, Total 1.2"). More than this is a sentence, not a table row.
+  static const _maxGapWords = 2;
+
+  /// Lines with more words than this are explanations, not results.
+  static const _maxLineWords = 22;
+
   List<LabResult> parse(String text) {
     final found = <String, LabResult>{};
-    for (final raw in text.split(RegExp(r'\r?\n'))) {
+    for (final raw in _joinWrappedRows(text.split(RegExp(r'\r?\n')))) {
       final line = raw.toLowerCase().replaceAll('\t', ' ').trim();
       if (line.isEmpty || line.contains('ratio')) continue;
+      if (RegExp(r'[a-z]{2,}').allMatches(line).length > _maxLineWords) continue;
 
-      final hit = _bestAlias(line);
-      if (hit == null || found.containsKey(hit.analyte.key)) continue;
-
-      final rest = line.substring(hit.end).replaceAll(RegExp(r'\([^)]*\)'), ' ');
-      final numMatch = _number.firstMatch(rest);
-      if (numMatch == null) continue;
-      final valueStr = numMatch.group(1)!;
-      var value = _toDouble(valueStr);
-      if (value == null) continue;
-
-      final (lowStr, highStr) = _printedRange(rest.substring(numMatch.end));
-      var low = lowStr == null ? null : _toDouble(lowStr);
-      var high = highStr == null ? null : _toDouble(highStr);
-
-      final factor = _unitFactor(hit.analyte.key, value, line);
-
-      // OCR often loses small decimal points ("0.6 - 1.3" -> "06 - 13",
-      // "2.4" -> "24"). Repair them using the test's known scale, but only
-      // in the reference table's own units so conversions can't confuse it.
-      var corrected = false;
-      if (factor == 1) {
-        final a = hit.analyte;
-        final fixedLow = _restoreBound(lowStr, low, a.low ?? a.high);
-        final fixedHigh = _restoreBound(highStr, high, a.high ?? a.low);
-        final rangeWasLossy = fixedLow != low || fixedHigh != high;
-        low = fixedLow;
-        high = fixedHigh;
-        final fixedValue = _restoreValue(
-            valueStr, value, _geoMid(low, high) ?? _geoMid(a.low, a.high), rangeWasLossy);
-        corrected = rangeWasLossy || fixedValue != value;
-        value = fixedValue;
+      // Two-column reports put two tests on one line ("Platelets 250 Basophils 1%"),
+      // so each test reads only up to the next test name.
+      final hits = _hits(line);
+      // In a results table the first test name starts the row. Prose
+      // ("first hydroxylation converts vitamin D into 25-OH ...") does not.
+      if (hits.isEmpty || RegExp(r'[a-z]{2,}').allMatches(line.substring(0, hits.first.start)).length > 3) continue;
+      // A full stop between words means running text ("... vitamin D. Therefore ...").
+      if (RegExp(r'(?:^|\s)[a-z]+\. [a-z]{3,}').hasMatch(line)) continue;
+      for (var i = 0; i < hits.length; i++) {
+        final hit = hits[i];
+        if (hit.analyte == null || found.containsKey(hit.analyte!.key)) continue;
+        final segEnd = i + 1 < hits.length ? hits[i + 1].start : line.length;
+        final result = _read(hit, line.substring(hit.end, segEnd), raw);
+        if (result != null) found[result.key] = result;
       }
-
-      value *= factor;
-      if (low != null) low *= factor;
-      if (high != null) high *= factor;
-
-      final fromReport = _plausible(value, low, high);
-      found[hit.analyte.key] = LabResult(
-        key: hit.analyte.key,
-        name: hit.analyte.name,
-        value: _round(value),
-        unit: hit.analyte.unit,
-        low: fromReport ? _roundN(low) : hit.analyte.low,
-        high: fromReport ? _roundN(high) : hit.analyte.high,
-        rangeFromReport: fromReport,
-        decimalCorrected: corrected,
-        sourceLine: raw.trim(),
-      );
     }
     // Keep the order of the reference table so reports look consistent.
     final order = {for (var i = 0; i < analytes.length; i++) analytes[i].key: i};
     return found.values.toList()..sort((a, b) => order[a.key]!.compareTo(order[b.key]!));
   }
 
-  _Hit? _bestAlias(String line) {
-    _Hit? best;
-    for (final a in _aliases) {
-      final m = a.pattern.firstMatch(line);
-      if (m == null) continue;
-      final len = m.end - m.start;
-      if (best == null || len > best.length || (len == best.length && m.start < best.start)) {
-        best = _Hit(a.analyte, m.start, m.end);
+  /// PDFs and scans often put a long test name on one line and its result
+  /// on the next ("Vitamin D (25-OH)" / "24.7 ng/ml 30 - 100"). Join a line
+  /// that names a test but has no number with a following line that starts
+  /// with one.
+  List<String> _joinWrappedRows(List<String> lines) {
+    final out = <String>[];
+    for (var i = 0; i < lines.length; i++) {
+      final line = lines[i];
+      final lower = line.toLowerCase();
+      if (!RegExp(r'\d').hasMatch(lower.replaceAll(RegExp(r'\([^)]*\)'), '')) &&
+          _hits(lower).any((h) => h.analyte != null)) {
+        var j = i + 1;
+        while (j < lines.length && j <= i + 2 && lines[j].trim().isEmpty) {
+          j++;
+        }
+        if (j < lines.length && RegExp(r'^\s*[<>]?\s*\d').hasMatch(lines[j])) {
+          out.add('${line.trim()} ${lines[j].trim()}');
+          i = j;
+          continue;
+        }
       }
+      out.add(line);
     }
-    return best;
+    return out;
+  }
+
+  LabResult? _read(_Hit hit, String segment, String raw) {
+    final a = hit.analyte!;
+    final rest = segment.replaceAll(RegExp(r'\([^)]*\)'), ' ');
+    final numMatch = _number.firstMatch(rest);
+    if (numMatch == null) return null;
+    if (RegExp(r'[a-z]{2,}').allMatches(rest.substring(0, numMatch.start)).length > _maxGapWords) return null;
+    final valueStr = numMatch.group(1)!;
+    var value = _toDouble(valueStr);
+    if (value == null) return null;
+
+    // Tiered ranges ("Deficiency: < 20, Insufficiency: 20-29, Sufficiency:
+    // 30-100") list cut-offs for problems, not the normal range, and only
+    // the first tier fits on the line. Use the built-in range instead.
+    final after = rest.substring(numMatch.end);
+    final tiered = RegExp(r'deficien|insufficien|toxic|pre-?diabet|diabet|borderline|high risk').hasMatch(after);
+    final (lowStr, highStr) = tiered ? (null, null) : _printedRange(after);
+    var low = lowStr == null ? null : _toDouble(lowStr);
+    var high = highStr == null ? null : _toDouble(highStr);
+
+    final factor = _unitFactor(a.key, value, segment);
+
+    // OCR often loses small decimal points ("0.6 - 1.3" -> "06 - 13",
+    // "2.4" -> "24"). Repair them using the test's known scale, but only
+    // in the reference table's own units so conversions can't confuse it.
+    var corrected = false;
+    if (factor == 1) {
+      final fixedLow = _restoreBound(lowStr, low, a.low ?? a.high);
+      final fixedHigh = _restoreBound(highStr, high, a.high ?? a.low);
+      final rangeWasLossy = fixedLow != low || fixedHigh != high;
+      low = fixedLow;
+      high = fixedHigh;
+      final fixedValue = _restoreValue(
+          valueStr, value, _geoMid(low, high) ?? _geoMid(a.low, a.high), rangeWasLossy);
+      corrected = rangeWasLossy || fixedValue != value;
+      value = fixedValue;
+    }
+
+    value *= factor;
+    if (low != null) low *= factor;
+    if (high != null) high *= factor;
+
+    final fromReport = _plausible(value, low, high);
+    return LabResult(
+      key: a.key,
+      name: a.name,
+      value: _round(value),
+      unit: a.unit,
+      low: fromReport ? _roundN(low) : a.low,
+      high: fromReport ? _roundN(high) : a.high,
+      rangeFromReport: fromReport,
+      decimalCorrected: corrected,
+      sourceLine: raw.trim(),
+    );
+  }
+
+  /// Every test name (and blocker) on the line, left to right, without
+  /// overlaps. At each position the longest name wins, so "mchc" beats
+  /// "mch" and "glycated haemoglobin" beats "haemoglobin".
+  List<_Hit> _hits(String line) {
+    final all = <_Hit>[
+      for (final a in _aliases)
+        for (final m in a.pattern.allMatches(line)) _Hit(a.analyte, m.start, m.end),
+      for (final b in _blockers)
+        for (final m in b.allMatches(line)) _Hit(null, m.start, m.end),
+    ]..sort((x, y) => x.start != y.start ? x.start.compareTo(y.start) : y.length.compareTo(x.length));
+    final out = <_Hit>[];
+    for (final h in all) {
+      if (out.isNotEmpty && h.start < out.last.end) {
+        // Overlap: keep whichever is longer.
+        if (h.length > out.last.length) out[out.length - 1] = h;
+        continue;
+      }
+      out.add(h);
+    }
+    return out;
   }
 
   /// The printed range as the raw number strings, so decimal repair can
@@ -176,10 +253,51 @@ class ReportParser {
         return mmol ? 88.57 : 1;
       case 'creatinine':
         return umol ? 1 / 88.4 : 1;
+      case 'glucose_pp' || 'glucose_random':
+        return mmol ? 18.0 : 1;
+      case 'vldl':
+        return mmol ? 38.67 : 1;
       case 'hemoglobin':
         return (line.contains('g/l') && !line.contains('g/dl')) || value > 30 ? 0.1 : 1;
-      case 'platelets' || 'wbc':
+      case 'mchc':
+        return value > 100 ? 0.1 : 1; // g/L -> g/dL
+      case 'hematocrit':
+        return value < 1.5 ? 100 : 1; // L/L fraction -> %
+      case 'wbc':
         return value >= 1000 ? 0.001 : 1; // cells/cumm -> 10^3/uL
+      case 'platelets':
+        if (line.contains('lakh')) return 100; // 1.5 lakh/cumm -> 150 x10^3/uL
+        // Platelets in cells/uL are always in the thousands; "1070 x10^9/L"
+        // is already in 10^3/uL.
+        return value >= 5000 ? 0.001 : 1;
+      case 'bilirubin_total' || 'bilirubin_direct':
+        return umol ? 1 / 17.1 : 1;
+      case 'albumin' || 'total_protein':
+        return (line.contains('g/l') && !line.contains('g/dl')) || value > 20 ? 0.1 : 1;
+      case 'calcium':
+        return mmol ? 4.008 : 1;
+      case 'magnesium':
+        return mmol ? 2.431 : 1;
+      case 'phosphorus':
+        return mmol ? 3.097 : 1;
+      case 'uric_acid':
+        return umol ? 1 / 59.48 : 1;
+      case 'urea_serum':
+        return mmol ? 6.006 : 1;
+      case 'urea':
+        return mmol ? 2.801 : 1; // BUN
+      case 'iron' || 'tibc':
+        return umol ? 5.585 : 1;
+      case 'vitamin_d':
+        return line.contains('nmol') ? 0.4 : 1;
+      case 'vitamin_b12':
+        return line.contains('pmol') ? 1.355 : 1;
+      case 'free_t4':
+        return line.contains('pmol') ? 0.0777 : 1;
+      case 'free_t3':
+        return line.contains('pmol') ? 0.651 : 1;
+      case 'crp':
+        return line.contains('mg/dl') ? 10 : 1;
       case 'hba1c':
         // IFCC mmol/mol -> NGSP %
         return line.contains('mmol/mol') ? (0.0915 + 2.15 / value) : 1;
@@ -214,7 +332,7 @@ class _Alias {
 }
 
 class _Hit {
-  final Analyte analyte;
+  final Analyte? analyte; // null for a blocker
   final int start;
   final int end;
   _Hit(this.analyte, this.start, this.end);
