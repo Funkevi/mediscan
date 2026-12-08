@@ -553,7 +553,9 @@ class _Results extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       flagged.isEmpty
-                          ? 'The model did not find any of the ${result.findings.length} findings it checks for. This does not rule out a problem.'
+                          ? (result.findings.length == 1
+                              ? 'The model did not find signs of ${result.findings.first.name.split(' (').first.toLowerCase()}. This does not rule out a problem.'
+                              : 'The model did not find any of the ${result.findings.length} findings it checks for. This does not rule out a problem.')
                           : 'The model saw signs that may match the findings below. Only a ${dental ? 'dentist' : 'doctor'} can confirm them.',
                       style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant, height: 1.4),
                     ),

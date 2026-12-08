@@ -116,11 +116,36 @@ MediScan helps you **understand your own results before you talk to your doctor*
 
 <sub>Screenshots are from the web build with sample data. The phone screenshots use the light theme and the desktop ones the dark theme.</sub>
 
+### AI models on real X-rays
+
+These were taken with the web app talking to the local backend, using real X-rays from Wikimedia Commons (credits below). Nothing was edited: what you see is what the models returned.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/desktop-xray-bone.png" alt="Bones check on an ankle X-ray with a bimalleolar fracture, result: fracture likely"><br><sub><b>Fracture model</b>: an ankle with a bimalleolar fracture is flagged as <i>Fracture likely</i></sub></td>
+<td width="50%"><img src="docs/screenshots/desktop-xray-bone-normal.png" alt="Bones check on a normal hand X-ray, result: nothing clearly flagged"><br><sub><b>Fracture model</b>: a normal hand X-ray comes back with nothing flagged, and a reminder that this does not rule a fracture out</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/desktop-xray-dental.png" alt="Teeth check on a panoramic dental X-ray, impacted tooth marked with boxes"><br><sub><b>Dental model</b>: a panoramic X-ray with an impacted upper canine; the model marks the areas it found</sub></td>
+<td width="50%"><img src="docs/screenshots/desktop-xray-chest.png" alt="Chest check on a pleural effusion X-ray, pleural effusion is the top finding"><br><sub><b>Chest model</b>: pleural effusion comes out as the top finding. It also raises a few related findings, so treat the list as things to discuss, not a diagnosis</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/desktop-xray-wrong-part.png" alt="A dental X-ray sent to the Bones check is rejected with a message to choose Teeth instead"><br><sub><b>Body-part check</b>: a dental X-ray sent to the Bones check is caught and the user is told to choose Teeth</sub></td>
+<td width="50%"><img src="docs/screenshots/desktop-scan-report.png" alt="Scan report results showing the conclusion, findings to discuss and ruled-out findings"><br><sub><b>Scan report reader</b>: a written radiology report turned into findings to discuss, minor notes and what was ruled out</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/desktop-medicines.png" alt="Medicine guide page for metformin"><br><sub><b>Medicine guide</b>: what metformin is for, side effects, warning signs and the lab results it can change</sub></td>
+<td width="50%"></td>
+</tr>
+</table>
+
+<sub><b>Image credits</b> (all from Wikimedia Commons): ankle, <i>X-ray of bimalleolar fracture</i> by Tellisi, Abdulkareem and Giannoudis, CC BY 4.0; hand, <i>X-ray of hand</i> by Dr. Jochen Lengerke, CC0; dental, <i>Orthopantomogram showing impacted upper canine</i> by Challiyan, CC BY-SA 4.0; chest, <i>Pleural effusion.jpg</i>, public domain. The scan report text is a made-up sample, not a real patient's report.</sub>
+
 ---
 
 ## How to use MediScan
 
-The app opens on **Home**. The dock at the bottom (or the rail on the left, on desktop) has **Home**, **My reports**, **Trends**, **Medicines** and **Settings**. Under **More tools** on Home you will find **X-ray check** and **Scan report**.
+The app opens on **Home**. The dock at the bottom (or the rail on the left, on desktop) has **Home**, **Reports**, **Trends**, **Medicines** and **Settings**. Under **More tools** on Home you will find **X-ray check** and **Scan report**.
 
 ### 1. Read a blood-test report
 
@@ -134,7 +159,7 @@ The app opens on **Home**. The dock at the bottom (or the rail on the left, on d
    - Tap a test for **What does this mean?**, the line read from your report, and **Medicines that can change this result**.
 3. Check the values against your paper report. If something was misread, tap the test and use **Correct value** or **Remove**.
 4. *(Optional, needs a server)* Under **AI explanation**, tap **Explain my report** for an overview of the whole report. It is written by the local AI model if your server runs one, and is rule-based otherwise.
-5. Press **Save**. The report is stored on this device and appears under **My reports**.
+5. Press **Save**. The report is stored on this device and appears under **Reports**.
 
 > [!TIP]
 > For the best OCR: a flat page, even light, no shadows, and the camera parallel to the paper. If a value is read wrongly, correct it before saving so your trends stay accurate.
@@ -143,7 +168,7 @@ The app opens on **Home**. The dock at the bottom (or the rail on the left, on d
 
 1. Save two or more reports.
 2. Open **Trends**: pick a test to see a chart of every value you have saved, with the usual range shaded.
-3. **My reports** lists every saved report; open one to see its results again or delete it.
+3. **Reports** lists every saved report; open one to see its results again or delete it.
 
 ### 3. Understand a scan report (X-ray, CT, MRI, ultrasound)
 
